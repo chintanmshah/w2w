@@ -1,21 +1,17 @@
 version: '3.8'
 services:
   backend:
-    build:
-      context: ./backend
-      # On Raspberry Pi, use the appropriate platform: linux/arm64 or linux/arm/v7
-      # You can override at runtime with: docker compose build --platform linux/arm64
-      args:
-        - NODE_ENV=production
+    # Image published to GHCR. Set IMAGE_TAG to change tag (defaults to latest).
+    image: ghcr.io/chintanmshah/w2w-backend:${IMAGE_TAG:-latest}
     environment:
       - PORT=3001
     ports:
       - '3001:3001'
 
   frontend:
-    build:
-      context: ./frontend
+    # Image published to GHCR. Set IMAGE_TAG to change tag (defaults to latest).
+    image: ghcr.io/chintanmshah/w2w-frontend:${IMAGE_TAG:-latest}
     ports:
-      - '80:80'
+      - '8080:80'
     depends_on:
       - backend
