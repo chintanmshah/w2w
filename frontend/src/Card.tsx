@@ -18,7 +18,7 @@ function Card({ className: customClass, bgRotate }: Card) {
             </figure>
             <figure
                 className={
-                    "rounded-xl w-full absolute inset-0 bg-gray-100 dark:bg-gray-600 -z-10 " +
+                    "rounded-xl w-full absolute inset-0 bg-gray-200 dark:bg-gray-600 -z-10 " +
                     bgRotate
                 }
             ></figure>
