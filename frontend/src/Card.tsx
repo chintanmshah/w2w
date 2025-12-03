@@ -74,6 +74,7 @@ function Card({ className: customClass, bgRotate }: Card) {
                 }
                 style={{
                     transform: `translateX(${dragOffset}px)`,
+                    touchAction: "none",
                 }}
                 onTouchStart={onTouchStart}
                 onTouchMove={onTouchMove}
