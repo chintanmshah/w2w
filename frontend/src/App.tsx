@@ -2,8 +2,8 @@ import Card from "./Card";
 
 function App() {
     return (
-        <div className="w-full max-w-2xl mx-auto flex flex-col h-full pb-3">
-            <div className="sticky top-0 z-40 mb-2">
+        <div className="w-full max-w-2xl mx-auto flex flex-col h-full pb-8">
+            <div className="sticky top-0 z-40 mb-5">
                 {/* TODO: Logo here */}
                 <h1 className="text-4xl dark:text-white">w2w</h1>
             </div>
