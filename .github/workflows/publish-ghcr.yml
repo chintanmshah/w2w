@@ -12,7 +12,7 @@ jobs:
     name: Build and push ${{ matrix.service }}
     runs-on: ubuntu-latest
     concurrency:
-      group: "build-and-push-${{ github.ref }}"
+      group: "build-and-push-${{ matrix.service }}-${{ github.ref }}"
       cancel-in-progress: true
     strategy:
       matrix:
