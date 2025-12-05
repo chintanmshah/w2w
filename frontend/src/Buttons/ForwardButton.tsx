@@ -1,8 +1,12 @@
 import BaseIconButton from "./BaseIconButton";
 
-function ForwardButton() {
+interface ForwardButtonProps {
+    handleClick(): void;
+}
+
+function ForwardButton({ handleClick }: ForwardButtonProps) {
     return (
-        <BaseIconButton>
+        <BaseIconButton handleClick={handleClick}>
             <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"

@@ -1,8 +1,12 @@
 import BaseIconButton from "./BaseIconButton";
 
-function BackButton() {
+interface BackButtonProps {
+    handleClick(): void;
+}
+
+function BackButton({ handleClick }: BackButtonProps) {
     return (
-        <BaseIconButton>
+        <BaseIconButton handleClick={handleClick}>
             <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"

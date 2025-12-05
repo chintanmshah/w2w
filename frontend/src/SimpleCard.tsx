@@ -3,9 +3,11 @@ import ForwardButton from "./Buttons/ForwardButton";
 
 interface SimpleCard {
     className: string;
+    onBack(): void;
+    onForward(): void;
 }
 
-function SimpleCard({ className: customClass }: SimpleCard) {
+function SimpleCard({ className: customClass, onBack, onForward }: SimpleCard) {
     return (
         <figure
             className={
@@ -13,8 +15,8 @@ function SimpleCard({ className: customClass }: SimpleCard) {
                 customClass
             }
         >
-            <BackButton />
-            <ForwardButton />
+            <BackButton handleClick={onBack} />
+            <ForwardButton handleClick={onForward} />
         </figure>
     );
 }
