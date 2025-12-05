@@ -1,13 +1,56 @@
+import { useEffect, useState } from "react";
 import SimpleCard from "./SimpleCard";
+import type { Item } from "./common.interfaces";
 
-enum Direction {
-    BACK = -1,
-    FORWARD = 1,
-}
+const Direction = {
+    BACK: -1,
+    FORWARD: 1,
+} as const;
+
+type Direction = (typeof Direction)[keyof typeof Direction];
+
+type AllItems = [Item[], Item[], Item[]];
 
 function App() {
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [items, setItems] = useState<AllItems | null>(null);
+
+    const [selectedIndices, setSelectedIndices] = useState<
+        [number, number, number]
+    >([0, 0, 0]);
+
+    useEffect(() => {
+        const fetchItems = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                const res = await fetch("/api/items");
+                if (!res.ok) {
+                    // non-2xx HTTP status
+                    throw new Error(`Request failed with status ${res.status}`);
+                }
+                const data = await res.json();
+                setItems(data);
+            } catch (err: any) {
+                console.error("Failed to fetch /api/items:", err);
+                setError(err?.message || "Unknown error");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchItems();
+    }, []);
+
     const onClick = (cardIdx: number, direction: Direction) => {
-        console.log({ cardIdx, direction });
+        if (items) {
+            const len = items[cardIdx].length;
+            const target = (selectedIndices[cardIdx] + direction + len) % len;
+            const newIndices: [number, number, number] = [...selectedIndices];
+            newIndices[cardIdx] = target;
+            setSelectedIndices(newIndices);
+        }
     };
 
     return (
@@ -22,6 +65,7 @@ function App() {
                     className="bg-linear-to-br from-cyan-500 to-blue-300 dark:from-cyan-800 dark:to-blue-600"
                     onBack={() => onClick(0, Direction.BACK)}
                     onForward={() => onClick(0, Direction.FORWARD)}
+                    item={items?.[0]?.[selectedIndices[0]]}
                 />
             </div>
             <div className="h-2/5 relative my-2">
@@ -30,6 +74,7 @@ function App() {
                     className="bg-linear-to-tl from-fuchsia-500 to-purple-600 dark:from-fuchsia-700 dark:to-purple-800"
                     onBack={() => onClick(1, Direction.BACK)}
                     onForward={() => onClick(1, Direction.FORWARD)}
+                    item={items?.[1]?.[selectedIndices[1]]}
                 />
             </div>
             <div className="h-1/5 relative">
@@ -38,6 +83,7 @@ function App() {
                     className="bg-linear-to-br from-blue-200 to-indigo-500 dark:from-blue-500 dark:to-indigo-800"
                     onBack={() => onClick(2, Direction.BACK)}
                     onForward={() => onClick(2, Direction.FORWARD)}
+                    item={items?.[2]?.[selectedIndices[2]]}
                 />
             </div>
         </div>
