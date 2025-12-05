@@ -1,4 +1,4 @@
-import Card from "./Card";
+import SimpleCard from "./SimpleCard";
 
 function App() {
     return (
@@ -8,13 +8,16 @@ function App() {
                 <h1 className="text-4xl dark:text-white">w2w</h1>
             </div>
             <div className="h-2/5 relative">
-                <Card className="rotate-2 bg-linear-to-br from-fuchsia-500 to-purple-600 dark:from-fuchsia-700 dark:to-purple-800" bgRotate="rotate-4"/>
+                {/* <AnimatedCard className="rotate-2 bg-linear-to-br from-fuchsia-500 to-purple-600 dark:from-fuchsia-700 dark:to-purple-800" bgRotate="rotate-4"/> */}
+                <SimpleCard className="bg-linear-to-br from-cyan-500 to-blue-300 dark:from-cyan-800 dark:to-blue-600" />
             </div>
-            <div className="h-2/5 relative">
-                <Card className="-rotate-3 bg-linear-to-tl from-cyan-500 to-blue-300 dark:from-cyan-800 dark:to-blue-600" bgRotate="-rotate-1"/>
+            <div className="h-2/5 relative my-2">
+                {/* <AnimatedCard className="-rotate-3 bg-linear-to-tl from-cyan-500 to-blue-300 dark:from-cyan-800 dark:to-blue-600" bgRotate="-rotate-1"/> */}
+                <SimpleCard className="bg-linear-to-tl from-fuchsia-500 to-purple-600 dark:from-fuchsia-700 dark:to-purple-800" />
             </div>
             <div className="h-1/5 relative">
-                <Card className="rotate-1 bg-linear-to-br from-blue-200 to-indigo-500 dark:from-blue-500 dark:to-indigo-800" bgRotate="rotate-3"/>
+                {/* <AnimatedCard className="rotate-1 bg-linear-to-br from-blue-200 to-indigo-500 dark:from-blue-500 dark:to-indigo-800" bgRotate="rotate-3"/> */}
+                <SimpleCard className="bg-linear-to-br from-blue-200 to-indigo-500 dark:from-blue-500 dark:to-indigo-800" />
             </div>
         </div>
     );

@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-interface Card {
+interface AnimatedCard {
     className: string;
     bgRotate: string;
 }
 
-function Card({ className: customClass, bgRotate }: Card) {
+function AnimatedCard({ className: customClass, bgRotate }: AnimatedCard) {
     const [touchStart, setTouchStart] = useState<number | null>(null);
     const [touchEnd, setTouchEnd] = useState<number | null>(null);
     const [mouseStart, setMouseStart] = useState<number | null>(null);
@@ -97,4 +97,4 @@ function Card({ className: customClass, bgRotate }: Card) {
     );
 }
 
-export default Card;
+export default AnimatedCard;
