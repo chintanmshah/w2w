@@ -6,6 +6,7 @@ dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3001;
+const N = 100;
 
 app.use(cors());
 app.use(express.json());
@@ -15,9 +16,9 @@ app.get("/", (req, res) => {
 });
 
 const getObject = () => ({
-    id: Math.random(),
+    id: Math.floor(Math.random() * N) + 1,
     url: "",
-    lastUsed: Math.random(),
+    lastUsed: Math.floor(Math.random() * N) + 1,
 });
 
 app.get("/items", (req, res) => {
