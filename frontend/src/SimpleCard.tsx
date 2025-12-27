@@ -25,7 +25,7 @@ function SimpleCard({
             <BackButton handleClick={onBack} />
             <div className="self-center">{item?.id}</div>
             <ForwardButton handleClick={onForward} />
-            <div className="absolute right-5 italic text-gray-50 text-sm">
+            <div className="absolute right-2 bottom-2 italic text-gray-50 text-sm">
                 Last used: {item?.lastUsed ?? "-"} days ago
             </div>
         </figure>

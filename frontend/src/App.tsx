@@ -45,6 +45,19 @@ function App() {
         fetchItems();
     }, []);
 
+    useEffect(() => {
+        const test = async () => {
+            const response = await fetch("/api/photo");
+
+            if (!response.ok) {
+                setError("Network response was not ok");
+            }
+
+            // const blob = await response.blob();
+        };
+        test();
+    }, []);
+
     const onClick = (cardIdx: number, direction: Direction) => {
         if (items) {
             const len = items[cardIdx].length;
@@ -102,7 +115,7 @@ function App() {
             </div>
             {error && (
                 <div className="absolute top-20 right-20">
-                    <Toast message={error} />
+                    <Toast message={error} onClose={() => setError(null)} />
                 </div>
             )}
         </div>

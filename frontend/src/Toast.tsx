@@ -1,8 +1,9 @@
 interface ToastProps {
     message: string | null;
+    onClose?: () => void;
 }
 
-function Toast({ message }: ToastProps) {
+function Toast({ message, onClose }: ToastProps) {
     return (
         <div
             id="toast-default"
@@ -34,6 +35,7 @@ function Toast({ message }: ToastProps) {
                 className="ms-auto flex items-center justify-center text-body hover:text-heading bg-transparent box-border border border-transparent hover:bg-neutral-secondary-medium focus:ring-4 focus:ring-neutral-tertiary font-medium leading-5 rounded text-sm h-8 w-8 focus:outline-none"
                 data-dismiss-target="#toast-default"
                 aria-label="Close"
+                onClick={() => onClose?.()}
             >
                 <span className="sr-only">Close</span>
                 <svg

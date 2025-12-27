@@ -1,11 +1,14 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import fs from "fs";
+import path from "path";
 
 dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3001;
+const basePath = process.env.ASSETS_PATH || "";
 const N = 100;
 
 app.use(cors());
@@ -28,6 +31,19 @@ app.get("/items", (req, res) => {
 
     const items = [a, b, c];
     res.json(items);
+});
+
+app.get("/photo", (req, res) => {
+    const filePath = path.join(basePath, "boots.jpg");
+    const stream = fs.createReadStream(filePath);
+    stream.on("error", (err) => {
+        console.error(err);
+        res.status(500).send("Error reading file");
+    });
+
+    // set content-type as needed
+    res.setHeader("Content-Type", "application/octet-stream");
+    stream.pipe(res);
 });
 
 app.listen(port, () => {
