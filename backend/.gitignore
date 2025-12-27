@@ -45,3 +45,6 @@ temp/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Local assets
+smb_images/
