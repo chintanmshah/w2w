@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { imageFromPaste, readClipboardImage } from './clipboard'
+import { imageFromPaste, pastedPhoto, readClipboardImage } from './clipboard'
 
 function clipboardItem(types: Record<string, Blob>) {
   return {
@@ -44,5 +44,30 @@ describe('imageFromPaste', () => {
     expect(imageFromPaste(data([]))).toBeNull()
     expect(imageFromPaste(data([new File(['x'], 'a.txt', { type: 'text/plain' })]))).toBeNull()
     expect(imageFromPaste(null)).toBeNull()
+  })
+})
+
+describe('pastedPhoto', () => {
+  const png = new File(['x'], 'a.png', { type: 'image/png' })
+  const data = (files: File[], types: string[]) => ({ files, types } as unknown as DataTransfer)
+  const field = { tagName: 'INPUT', isContentEditable: false } as unknown as EventTarget
+  const page = { tagName: 'DIV', isContentEditable: false } as unknown as EventTarget
+
+  it('takes a pasted picture when not typing in a field', () => {
+    expect(pastedPhoto(data([png], ['Files']), page, false)).toBe(png)
+  })
+
+  it('takes a picture pasted into a field when there is no text with it', () => {
+    expect(pastedPhoto(data([png], ['Files']), field, false)).toBe(png)
+  })
+
+  it('leaves text-and-picture pastes into a field alone, so the text goes in', () => {
+    expect(pastedPhoto(data([png], ['text/plain', 'Files']), field, false)).toBeNull()
+    const textarea = { tagName: 'TEXTAREA', isContentEditable: false } as unknown as EventTarget
+    expect(pastedPhoto(data([png], ['text/plain', 'Files']), textarea, false)).toBeNull()
+  })
+
+  it('ignores pastes while a photo is processing, saving or the item is still loading', () => {
+    expect(pastedPhoto(data([png], ['Files']), page, true)).toBeNull()
   })
 })

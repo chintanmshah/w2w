@@ -25,3 +25,19 @@ export function imageFromPaste(data: DataTransfer | null): File | null {
   if (!data) return null
   return Array.from(data.files).find((f) => f.type.startsWith('image/')) ?? null
 }
+
+function isTextField(target: EventTarget | null): boolean {
+  const el = target as { tagName?: string; isContentEditable?: boolean } | null
+  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || !!el.isContentEditable)
+}
+
+/**
+ * The photo a Cmd/Ctrl-V should load into the item form, or null to leave the paste alone:
+ * when busy (processing, saving, still loading the item), or when pasting text-with-a-picture
+ * into a text field, where the text is what the person meant.
+ */
+export function pastedPhoto(data: DataTransfer | null, target: EventTarget | null, busy: boolean): File | null {
+  if (busy) return null
+  if (isTextField(target) && data?.types.includes('text/plain')) return null
+  return imageFromPaste(data)
+}

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import { NotFound } from '../components/NotFound'
 import { addItem, getItem, updateItem } from '../db/items'
 import { useObjectUrl } from '../hooks/useObjectUrl'
-import { imageFromPaste, readClipboardImage } from '../lib/clipboard'
+import { pastedPhoto, readClipboardImage } from '../lib/clipboard'
 import { processPhoto } from '../lib/image'
 import { useGoBack } from '../lib/nav'
 import { cutoutClass, draftFromItem, EMPTY_DRAFT, inputFromDraft, validateItemDraft, type ItemDraft } from '../lib/itemForm'
@@ -63,9 +63,11 @@ export function ItemFormScreen() {
   // go into the field being typed in.
   const loadPhotoRef = useRef(loadPhoto)
   loadPhotoRef.current = loadPhoto
+  const busyRef = useRef(false)
+  busyRef.current = processing || saving || !loaded
   useEffect(() => {
     function onPaste(e: ClipboardEvent) {
-      const file = imageFromPaste(e.clipboardData)
+      const file = pastedPhoto(e.clipboardData, e.target, busyRef.current)
       if (!file) return
       e.preventDefault()
       void loadPhotoRef.current(file)
