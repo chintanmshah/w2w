@@ -54,3 +54,16 @@ describe('outfits', () => {
     expect(await listOutfits()).toEqual([])
   })
 })
+
+describe('updating a missing outfit', () => {
+  it('throws so the user is told instead of losing the edit', async () => {
+    await expect(updateOutfit('gone', { notes: 'x' })).rejects.toThrow('This outfit no longer exists.')
+  })
+})
+
+describe('saving an outfit unchanged', () => {
+  it('does not report it as missing', async () => {
+    const o = await addOutfit({ date: '2026-12-15', itemIds: ['a'], notes: 'same' })
+    await expect(updateOutfit(o.id, { date: '2026-12-15', itemIds: ['a'], notes: 'same' })).resolves.toBeUndefined()
+  })
+})

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { NotFound } from '../components/NotFound'
 import { addItem, getItem, updateItem } from '../db/items'
 import { useObjectUrl } from '../hooks/useObjectUrl'
 import { processPhoto } from '../lib/image'
@@ -14,12 +15,14 @@ export function ItemFormScreen() {
   const [processing, setProcessing] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
+  const [missing, setMissing] = useState(false)
   const preview = useObjectUrl(draft.photo)
 
   useEffect(() => {
     if (!id) return
     getItem(id).then((item) => {
       if (item) setDraft(draftFromItem(item))
+      else setMissing(true)
       setLoaded(true)
     })
   }, [id])
@@ -68,6 +71,7 @@ export function ItemFormScreen() {
   }
 
   if (!loaded) return null
+  if (missing) return <NotFound what="item" />
 
   return (
     <form onSubmit={onSubmit}>
@@ -153,3 +157,4 @@ export function ItemFormScreen() {
     </form>
   )
 }
+

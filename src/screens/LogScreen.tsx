@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Thumb } from '../components/Thumb'
+import { NotFound } from '../components/NotFound'
 import { listItems } from '../db/items'
 import { addOutfit, getOutfit, updateOutfit } from '../db/outfits'
 import { todayLocal } from '../lib/dates'
@@ -17,6 +18,7 @@ export function LogScreen() {
   const [error, setError] = useState('')
   const [loaded, setLoaded] = useState(!outfitId)
   const [saving, setSaving] = useState(false)
+  const [missing, setMissing] = useState(false)
   // A ref, not just state: two taps can land before React re-renders the disabled button.
   const savingRef = useRef(false)
 
@@ -27,7 +29,7 @@ export function LogScreen() {
         setDate(o.date)
         setSelected(o.itemIds)
         setNotes(o.notes)
-      }
+      } else setMissing(true)
       setLoaded(true)
     })
   }, [outfitId])
@@ -59,6 +61,7 @@ export function LogScreen() {
   }
 
   if (!loaded || !items) return null
+  if (missing) return <NotFound what="outfit" />
 
   if (items.length === 0) {
     return (

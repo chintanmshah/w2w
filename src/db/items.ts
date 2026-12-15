@@ -9,7 +9,8 @@ export async function addItem(input: ItemInput): Promise<Item> {
 }
 
 export async function updateItem(id: string, patch: Partial<ItemInput>): Promise<void> {
-  await db.items.update(id, { ...patch, updatedAt: Date.now() })
+  const changed = await db.items.update(id, { ...patch, updatedAt: Date.now() })
+  if (changed === 0) throw new Error('This item no longer exists.')
 }
 
 export async function getItem(id: string): Promise<Item | undefined> {

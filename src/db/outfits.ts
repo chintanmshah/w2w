@@ -29,7 +29,8 @@ export async function addOutfit(input: OutfitInput): Promise<Outfit> {
 export async function updateOutfit(id: string, patch: Partial<OutfitInput>): Promise<void> {
   const changes = { ...patch }
   if (changes.itemIds) changes.itemIds = cleanItemIds(changes.itemIds)
-  await db.outfits.update(id, changes)
+  const changed = await db.outfits.update(id, changes)
+  if (changed === 0) throw new Error('This outfit no longer exists.')
 }
 
 export async function deleteOutfit(id: string): Promise<void> {

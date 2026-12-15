@@ -58,3 +58,9 @@ describe('items', () => {
     expect(outfits[0].itemIds).toEqual([tee.id])
   })
 })
+
+describe('updating a missing item', () => {
+  it('throws so the user is told instead of losing the edit', async () => {
+    await expect(updateItem('gone', { name: 'x' })).rejects.toThrow('This item no longer exists.')
+  })
+})

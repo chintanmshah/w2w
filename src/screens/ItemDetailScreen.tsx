@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate, useParams } from 'react-router'
+import { NotFound } from '../components/NotFound'
 import { Thumb } from '../components/Thumb'
 import { deleteItem, getItem, listItems } from '../db/items'
 import { outfitsWithItem } from '../db/outfits'
@@ -25,15 +26,7 @@ export function ItemDetailScreen() {
   const photo = useObjectUrl(item?.photo)
 
   if (item === undefined) return null
-  if (item === null) {
-    return (
-      <>
-        <h1>Not found</h1>
-        <p className="muted">This item no longer exists.</p>
-        <Link className="btn" to="/">Back to closet</Link>
-      </>
-    )
-  }
+  if (item === null) return <NotFound what="item" />
 
   const summary = wearSummary(item.id, outfits ?? [])
   const byId = new Map((allItems ?? []).map((i) => [i.id, i]))
