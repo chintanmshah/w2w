@@ -111,6 +111,32 @@ describe('backup', () => {
     expect(await importBackup(blob)).toEqual({ items: 3, outfits: 1 })
   })
 
+  it('round-trips the cut-out fields', async () => {
+    const cut = await addItem(itemInput({ name: 'Cut-out', transparent: true, outline: false }))
+    const blob = await exportBackup()
+    await resetDb()
+    await importBackup(blob)
+    expect(await getItem(cut.id)).toMatchObject({ transparent: true, outline: false })
+  })
+
+  it('imports items from backups made before cut-outs existed', async () => {
+    const { jeans } = await seed()
+    const data = JSON.parse(await (await exportBackup()).text())
+    for (const i of data.items) { delete i.transparent; delete i.outline }
+    await importBackup(new Blob([JSON.stringify(data)]))
+    const item = await getItem(jeans.id)
+    expect(item?.transparent).toBeUndefined()
+    expect(item?.outline).toBeUndefined()
+  })
+
+  it('rejects a cut-out field of the wrong type as damaged', async () => {
+    await seed()
+    const data = JSON.parse(await (await exportBackup()).text())
+    data.items[0].transparent = 'yes'
+    const err = await importBackup(new Blob([JSON.stringify(data)])).catch((e) => e)
+    expect(err.message).toBe('The backup file is damaged.')
+  })
+
   it('names the file by date', () => {
     expect(backupFileName('2026-12-15')).toBe('wardrobe-backup-2026-12-15.json')
   })

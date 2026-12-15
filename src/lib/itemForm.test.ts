@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { formatTags, parseTags, validateItemDraft, type ItemDraft } from './itemForm'
+import { cutoutClass, draftFromItem, formatTags, inputFromDraft, parseTags, validateItemDraft, type ItemDraft } from './itemForm'
+import type { Item } from '../types'
 
-const empty: ItemDraft = { name: '', category: '', type: '', fit: '', weather: [], tagsText: '', notes: '' }
+const empty: ItemDraft = { name: '', category: '', type: '', fit: '', weather: [], tagsText: '', notes: '', transparent: false, outline: true }
 
 describe('parseTags', () => {
   it('trims, lowercases, drops blanks and duplicates, keeps order', () => {
@@ -32,5 +33,40 @@ describe('validateItemDraft', () => {
   it('accepts a complete draft', () => {
     const d: ItemDraft = { ...empty, name: 'Tee', category: 'top', fit: 'loose', photo: new Blob(), thumb: new Blob() }
     expect(validateItemDraft(d)).toEqual([])
+  })
+})
+
+const oldItem: Item = {
+  id: 'i1', name: 'Tee', category: 'top', type: '', fit: 'loose', weather: [], tags: [], notes: '',
+  photo: new Blob(), thumb: new Blob(), createdAt: 1, updatedAt: 1,
+}
+
+describe('cut-out fields', () => {
+  it('reads an item saved before cut-outs existed as an ordinary photo with the outline on', () => {
+    const d = draftFromItem(oldItem)
+    expect(d.transparent).toBe(false)
+    expect(d.outline).toBe(true)
+  })
+
+  it('keeps a saved outline choice', () => {
+    expect(draftFromItem({ ...oldItem, transparent: true, outline: false })).toMatchObject({ transparent: true, outline: false })
+  })
+
+  it('saves both fields', () => {
+    const d = { ...draftFromItem(oldItem), transparent: true, outline: false }
+    expect(inputFromDraft(d)).toMatchObject({ transparent: true, outline: false })
+  })
+})
+
+describe('cutoutClass', () => {
+  it('is empty for an ordinary photo, whatever the outline setting', () => {
+    expect(cutoutClass({})).toBe('')
+    expect(cutoutClass({ transparent: false, outline: true })).toBe('')
+  })
+
+  it('marks a cut-out, with the outline on unless turned off', () => {
+    expect(cutoutClass({ transparent: true })).toBe('cutout outline')
+    expect(cutoutClass({ transparent: true, outline: true })).toBe('cutout outline')
+    expect(cutoutClass({ transparent: true, outline: false })).toBe('cutout')
   })
 })

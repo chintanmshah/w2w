@@ -86,6 +86,7 @@ const isString = (v: unknown): v is string => typeof v === 'string'
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every(isString)
 const isOneOf = <T extends string>(list: readonly T[], v: unknown): v is T =>
   isString(v) && (list as readonly string[]).includes(v)
+const isOptionalBoolean = (v: unknown): v is boolean | undefined => v === undefined || typeof v === 'boolean'
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 function readItem(raw: unknown): Item {
@@ -103,7 +104,9 @@ function readItem(raw: unknown): Item {
     !isString(raw.photo) ||
     !isString(raw.thumb) ||
     typeof raw.createdAt !== 'number' ||
-    typeof raw.updatedAt !== 'number'
+    typeof raw.updatedAt !== 'number' ||
+    !isOptionalBoolean(raw.transparent) ||
+    !isOptionalBoolean(raw.outline)
   ) {
     throw new BackupError(DAMAGED)
   }
@@ -120,6 +123,8 @@ function readItem(raw: unknown): Item {
     thumb: dataUrlToBlob(raw.thumb),
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
+    ...(raw.transparent !== undefined && { transparent: raw.transparent }),
+    ...(raw.outline !== undefined && { outline: raw.outline }),
   }
 }
 

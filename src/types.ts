@@ -36,6 +36,10 @@ export interface Item {
   notes: string
   photo: Blob
   thumb: Blob
+  /** A cut-out with a see-through background, stored as PNG. Missing means an ordinary photo. */
+  transparent?: boolean
+  /** Draw a white outline around a cut-out. Missing means on. */
+  outline?: boolean
   createdAt: number
   updatedAt: number
 }

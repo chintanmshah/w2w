@@ -10,6 +10,8 @@ export interface ItemDraft {
   notes: string
   photo?: Blob
   thumb?: Blob
+  transparent: boolean
+  outline: boolean
 }
 
 export const EMPTY_DRAFT: ItemDraft = {
@@ -20,6 +22,8 @@ export const EMPTY_DRAFT: ItemDraft = {
   weather: [],
   tagsText: '',
   notes: '',
+  transparent: false,
+  outline: true,
 }
 
 export function parseTags(text: string): string[] {
@@ -55,7 +59,15 @@ export function draftFromItem(item: Item): ItemDraft {
     notes: item.notes,
     photo: item.photo,
     thumb: item.thumb,
+    transparent: item.transparent ?? false,
+    outline: item.outline ?? true,
   }
+}
+
+/** CSS classes for showing an item's photo: '' for ordinary photos, 'cutout' (+ ' outline'). */
+export function cutoutClass(item: { transparent?: boolean; outline?: boolean }): string {
+  if (!item.transparent) return ''
+  return item.outline === false ? 'cutout' : 'cutout outline'
 }
 
 /** Call only after validateItemDraft returned no errors. */
@@ -70,5 +82,7 @@ export function inputFromDraft(d: ItemDraft): ItemInput {
     notes: d.notes.trim(),
     photo: d.photo!,
     thumb: d.thumb!,
+    transparent: d.transparent,
+    outline: d.outline,
   }
 }
