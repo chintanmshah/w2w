@@ -52,7 +52,7 @@ export function ClosetScreen() {
         ))}
       </div>
 
-      <Link to="/items/new" className="fab" aria-label="Add clothing">+</Link>
+      <Link to="/items/new" className="fab" aria-label="Add clothing"><span className="plus" aria-hidden /></Link>
     </>
   )
 }

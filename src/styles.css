@@ -107,6 +107,13 @@ h2 { font-size: 17px; margin: 24px 0 8px; }
   display: flex; align-items: center; justify-content: center;
   text-decoration: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); z-index: 9;
 }
+/* Draw the plus with two bars: a text "+" sits off-center by a few px, differently per font. */
+.fab .plus { position: relative; width: 22px; height: 22px; }
+.fab .plus::before, .fab .plus::after {
+  content: ''; position: absolute; left: 50%; top: 50%; background: currentColor; border-radius: 1.5px;
+  width: 22px; height: 3px; transform: translate(-50%, -50%);
+}
+.fab .plus::after { transform: translate(-50%, -50%) rotate(90deg); }
 
 /* Chips */
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
@@ -144,6 +151,12 @@ h2 { font-size: 17px; margin: 24px 0 8px; }
   font-size: 16px;
 }
 textarea.input { min-height: 80px; resize: vertical; }
+/* iOS Safari gives native date fields a minimum width wider than a phone column and ignores
+   width: 100%, which made the Log screen scroll sideways. Drop the native look so it fits. */
+input[type='date'].input {
+  -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%;
+}
+input[type='date'].input::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
 
 .photo-picker {
   display: flex; align-items: center; justify-content: center;
