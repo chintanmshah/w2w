@@ -23,7 +23,8 @@
 - **Worn with**: open any item to see when you last wore it, how often, and everything you've paired it with, ranked by how often.
 - **History**: every outfit you've logged, editable.
 - **Backup**: export everything (photos included) to a single file, and import it back.
-- **Updates**: when a new version is published, a banner offers **Reload** (nothing reloads while you're mid-edit). The installed version is shown in Settings → About.
+- **Appearance**: System, Light or Dark theme in Settings. System follows your phone's setting.
+- **Updates**: when a new version is published, a banner offers **Reload** (nothing reloads while you're mid-edit). Settings → About shows the version you're running (commit and build time), checks it against the published one, and has a **Check for updates** button.
 
 ## Private by design
 
@@ -63,7 +64,7 @@ The live app is served by GitHub Pages from the `gh-pages` branch, which holds o
 npm run deploy
 ```
 
-This builds the app and pushes `dist/` as a new commit on `gh-pages` (it refuses to run with uncommitted changes, so each deploy matches a commit; the commit's short hash appears as the version in Settings → About). In the repository's **Settings → Pages**, the source should be **Deploy from a branch → `gh-pages` / root**.
+This builds the app and pushes `dist/` as a new commit on `gh-pages` (it refuses to run with uncommitted changes, so each deploy matches a commit). Every build also publishes a small `version.json` (commit and build time); the app compares itself with it in Settings → About. Local builds made with uncommitted changes show the commit with a `-dirty` suffix, and the dev server is labelled "(development)". In the repository's **Settings → Pages**, the source should be **Deploy from a branch → `gh-pages` / root**.
 
 Installed copies pick up the new version the next time they're opened and show the Reload banner.
 
@@ -72,9 +73,9 @@ Installed copies pick up the new version the next time they're opened and show t
 ```
 src/
   db/          Dexie database, items and outfits repositories
-  lib/         pure logic: dates, wear stats, backup, photo resizing, sharing
+  lib/         pure logic: dates, wear stats, backup, photo resizing, sharing, theme, version
   screens/     Closet, Item detail/form, Log, History, Settings
-  hooks/       object-URL hooks for photos and thumbnails
+  hooks/       image URL and theme hooks
   components/  tab bar, thumbnails, install and update banners
 docs/superpowers/   design notes and the implementation plan
 ```

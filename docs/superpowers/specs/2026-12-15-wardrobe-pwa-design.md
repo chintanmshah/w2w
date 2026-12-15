@@ -60,3 +60,5 @@ A personal digital wardrobe that lives entirely on the user's iPhone. The user p
 - Backups are written piece by piece; import removes repeated item ids and rejects duplicate outfit ids.
 - New versions wait for the user to tap Reload (service worker in prompt mode) and are checked whenever the app returns to the foreground.
 - The closet filter, its scroll position and an unsaved outfit log survive moving between screens.
+- Theme setting: System (follows the phone), Light or Dark; stored on the device and applied before first paint.
+- Settings → About shows the running build (commit, build time) and compares it with the published `version.json`.
