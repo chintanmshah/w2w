@@ -1,11 +1,10 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { setRegistration } from '../lib/sw'
+import { applyUpdate, getRegistration, setRegistration } from '../lib/sw'
 
 /** Registers the offline service worker and offers a reload when a new version is ready. */
 export function UpdateBanner() {
   const {
     needRefresh: [needRefresh],
-    updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, registration) {
       setRegistration(registration)
@@ -21,7 +20,7 @@ export function UpdateBanner() {
   return (
     <div className="notice update" role="status">
       <span>A new version of Wardrobe is ready.</span>
-      <button type="button" className="btn primary" onClick={() => updateServiceWorker(true)}>
+      <button type="button" className="btn primary" onClick={() => void applyUpdate(getRegistration())}>
         Reload
       </button>
     </div>
