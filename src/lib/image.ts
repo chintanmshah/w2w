@@ -31,11 +31,50 @@ function render(bitmap: ImageBitmap, max: number): Promise<Blob> {
   )
 }
 
+/** Above this many pixels (e.g. 48 MP photos) a full-size decode can exhaust memory on a phone. */
+export const LARGE_IMAGE_PIXELS = 16_000_000
+
+/** The photo's upright size (EXIF orientation applied), read without drawing it. */
+function uprightSize(file: Blob): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      resolve({ width: img.naturalWidth, height: img.naturalHeight })
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('unreadable'))
+    }
+    img.src = url
+  })
+}
+
+async function decode(file: Blob): Promise<ImageBitmap> {
+  const size = await uprightSize(file).catch(() => null)
+  if (size && size.width * size.height > LARGE_IMAGE_PIXELS) {
+    // Ask the browser to decode straight to the target size instead of at full resolution.
+    const target = fitWithin(size.width, size.height, PHOTO_MAX)
+    try {
+      return await createImageBitmap(file, {
+        imageOrientation: 'from-image',
+        resizeWidth: target.width,
+        resizeHeight: target.height,
+        resizeQuality: 'high',
+      })
+    } catch {
+      // Fall through to a normal decode where resizing isn't supported.
+    }
+  }
+  return createImageBitmap(file, { imageOrientation: 'from-image' })
+}
+
 /** Resizes a picked photo into a full-size image and a thumbnail, both JPEG, upright. */
 export async function processPhoto(file: Blob): Promise<{ photo: Blob; thumb: Blob }> {
   let bitmap: ImageBitmap
   try {
-    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    bitmap = await decode(file)
   } catch {
     throw new Error("That file couldn't be read as a photo.")
   }
