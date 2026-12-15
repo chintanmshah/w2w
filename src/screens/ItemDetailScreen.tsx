@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { NotFound } from '../components/NotFound'
 import { Thumb } from '../components/Thumb'
 import { deleteItem, getItem, listItems } from '../db/items'
 import { outfitsWithItem } from '../db/outfits'
 import { useObjectUrl } from '../hooks/useObjectUrl'
 import { daysBetween, formatDate, todayLocal } from '../lib/dates'
+import { useGoBack } from '../lib/nav'
 import { wearSummary } from '../lib/stats'
 import { CATEGORIES, LABELS, type Item } from '../types'
 
@@ -19,7 +20,7 @@ export function relativeDay(iso: string, today: string): string {
 
 export function ItemDetailScreen() {
   const { id = '' } = useParams()
-  const navigate = useNavigate()
+  const goBack = useGoBack('/')
   const item = useLiveQuery(() => getItem(id).then((i) => i ?? null), [id])
   const outfits = useLiveQuery(() => outfitsWithItem(id), [id])
   const allItems = useLiveQuery(() => listItems())
@@ -37,12 +38,12 @@ export function ItemDetailScreen() {
   async function onDelete() {
     if (!confirm('Delete this item? It will also be removed from past outfit logs.')) return
     await deleteItem(id)
-    navigate('/', { replace: true })
+    goBack()
   }
 
   return (
     <>
-      <button type="button" className="back" onClick={() => navigate(-1)}>‹ Back</button>
+      <button type="button" className="back" onClick={goBack}>‹ Back</button>
       {photo && <img className="hero" src={photo} alt={item.name} />}
       <h1 style={{ marginTop: 12 }}>{item.name}</h1>
 

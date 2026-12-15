@@ -6,11 +6,13 @@ import { NotFound } from '../components/NotFound'
 import { listItems } from '../db/items'
 import { addOutfit, getOutfit, updateOutfit } from '../db/outfits'
 import { todayLocal } from '../lib/dates'
+import { useGoBack } from '../lib/nav'
 import { CATEGORIES, LABELS } from '../types'
 
 export function LogScreen() {
   const { outfitId } = useParams()
   const navigate = useNavigate()
+  const goBack = useGoBack('/history')
   const items = useLiveQuery(() => listItems())
   const [date, setDate] = useState(todayLocal())
   const [selected, setSelected] = useState<string[]>([])
@@ -50,9 +52,13 @@ export function LogScreen() {
     savingRef.current = true
     setSaving(true)
     try {
-      if (outfitId) await updateOutfit(outfitId, { date, itemIds, notes: notes.trim() })
-      else await addOutfit({ date, itemIds, notes: notes.trim() })
-      navigate('/history')
+      if (outfitId) {
+        await updateOutfit(outfitId, { date, itemIds, notes: notes.trim() })
+        goBack()
+      } else {
+        await addOutfit({ date, itemIds, notes: notes.trim() })
+        navigate('/history', { replace: true })
+      }
     } catch (err) {
       setError((err as Error).message)
       savingRef.current = false
@@ -78,7 +84,7 @@ export function LogScreen() {
 
   return (
     <form onSubmit={onSubmit}>
-      {outfitId && <button type="button" className="back" onClick={() => navigate(-1)}>‹ Back</button>}
+      {outfitId && <button type="button" className="back" onClick={goBack}>‹ Back</button>}
       <h1>{outfitId ? 'Edit outfit' : 'What are you wearing?'}</h1>
 
       <div className="field">

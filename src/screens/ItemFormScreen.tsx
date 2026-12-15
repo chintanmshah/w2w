@@ -4,12 +4,14 @@ import { NotFound } from '../components/NotFound'
 import { addItem, getItem, updateItem } from '../db/items'
 import { useObjectUrl } from '../hooks/useObjectUrl'
 import { processPhoto } from '../lib/image'
+import { useGoBack } from '../lib/nav'
 import { draftFromItem, EMPTY_DRAFT, inputFromDraft, validateItemDraft, type ItemDraft } from '../lib/itemForm'
 import { CATEGORIES, FITS, LABELS, WEATHERS, type Weather } from '../types'
 
 export function ItemFormScreen() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const goBack = useGoBack(id ? `/items/${id}` : '/')
   const [draft, setDraft] = useState<ItemDraft>(EMPTY_DRAFT)
   const [loaded, setLoaded] = useState(!id)
   const [processing, setProcessing] = useState(false)
@@ -59,7 +61,7 @@ export function ItemFormScreen() {
       const input = inputFromDraft(draft)
       if (id) {
         await updateItem(id, input)
-        navigate(`/items/${id}`, { replace: true })
+        goBack()
       } else {
         const item = await addItem(input)
         navigate(`/items/${item.id}`, { replace: true })
@@ -75,7 +77,7 @@ export function ItemFormScreen() {
 
   return (
     <form onSubmit={onSubmit}>
-      <button type="button" className="back" onClick={() => navigate(-1)}>‹ Back</button>
+      <button type="button" className="back" onClick={goBack}>‹ Back</button>
       <h1>{id ? 'Edit item' : 'Add clothing'}</h1>
 
       <label className="photo-picker">
