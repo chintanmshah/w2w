@@ -1,0 +1,109 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { Thumb } from '../components/Thumb'
+import { listItems } from '../db/items'
+import { addOutfit, getOutfit, updateOutfit } from '../db/outfits'
+import { todayLocal } from '../lib/dates'
+import { CATEGORIES, LABELS } from '../types'
+
+export function LogScreen() {
+  const { outfitId } = useParams()
+  const navigate = useNavigate()
+  const items = useLiveQuery(() => listItems())
+  const [date, setDate] = useState(todayLocal())
+  const [selected, setSelected] = useState<string[]>([])
+  const [notes, setNotes] = useState('')
+  const [error, setError] = useState('')
+  const [loaded, setLoaded] = useState(!outfitId)
+
+  useEffect(() => {
+    if (!outfitId) return
+    getOutfit(outfitId).then((o) => {
+      if (o) {
+        setDate(o.date)
+        setSelected(o.itemIds)
+        setNotes(o.notes)
+      }
+      setLoaded(true)
+    })
+  }, [outfitId])
+
+  const toggle = (id: string) =>
+    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (!date) {
+      setError('Pick a date.')
+      return
+    }
+    // Ignore selections for items deleted since the outfit was opened.
+    const known = new Set((items ?? []).map((i) => i.id))
+    const itemIds = selected.filter((id) => known.has(id))
+    try {
+      if (outfitId) await updateOutfit(outfitId, { date, itemIds, notes: notes.trim() })
+      else await addOutfit({ date, itemIds, notes: notes.trim() })
+      navigate('/history')
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
+  if (!loaded || !items) return null
+
+  if (items.length === 0) {
+    return (
+      <>
+        <h1>Log outfit</h1>
+        <p className="empty">
+          Add some clothes first.
+          <br />
+          <Link to="/items/new">Add your first piece</Link>
+        </p>
+      </>
+    )
+  }
+
+  return (
+    <form onSubmit={onSubmit}>
+      {outfitId && <button type="button" className="back" onClick={() => navigate(-1)}>‹ Back</button>}
+      <h1>{outfitId ? 'Edit outfit' : 'What are you wearing?'}</h1>
+
+      <div className="field">
+        <label htmlFor="date">Date</label>
+        <input id="date" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      </div>
+
+      <p className="muted" style={{ marginTop: 16 }}>
+        {selected.length === 0 ? 'Tap the items you wore.' : `${selected.length} selected`}
+      </p>
+
+      {CATEGORIES.map((cat) => {
+        const group = items.filter((i) => i.category === cat)
+        if (group.length === 0) return null
+        return (
+          <section key={cat}>
+            <h2>{LABELS[cat]}</h2>
+            <div className="grid">
+              {group.map((item) => (
+                <Thumb key={item.id} item={item} selected={selected.includes(item.id)} onClick={() => toggle(item.id)} />
+              ))}
+            </div>
+          </section>
+        )
+      })}
+
+      <div className="field">
+        <label htmlFor="notes">Notes</label>
+        <textarea id="notes" className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Office, dinner, felt great…" />
+      </div>
+
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <div className="btn-row">
+        <button type="submit" className="btn primary">{outfitId ? 'Save changes' : 'Log outfit'}</button>
+      </div>
+    </form>
+  )
+}

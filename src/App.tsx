@@ -1,6 +1,8 @@
 import { HashRouter, Route, Routes } from 'react-router'
 import { TabBar } from './components/TabBar'
 import { ClosetScreen } from './screens/ClosetScreen'
+import { HistoryScreen } from './screens/HistoryScreen'
+import { LogScreen } from './screens/LogScreen'
 import { ItemDetailScreen } from './screens/ItemDetailScreen'
 import { ItemFormScreen } from './screens/ItemFormScreen'
 
@@ -17,9 +19,9 @@ export default function App() {
           <Route path="/items/new" element={<ItemFormScreen />} />
           <Route path="/items/:id" element={<ItemDetailScreen />} />
           <Route path="/items/:id/edit" element={<ItemFormScreen key="edit" />} />
-          <Route path="/log" element={<Placeholder title="Log outfit" />} />
-          <Route path="/log/:outfitId" element={<Placeholder title="Edit outfit" />} />
-          <Route path="/history" element={<Placeholder title="History" />} />
+          <Route path="/log" element={<LogScreen />} />
+          <Route path="/log/:outfitId" element={<LogScreen key="edit" />} />
+          <Route path="/history" element={<HistoryScreen />} />
           <Route path="/settings" element={<Placeholder title="Settings" />} />
         </Routes>
       </main>
