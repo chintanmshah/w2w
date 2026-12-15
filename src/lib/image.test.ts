@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fitWithin } from './image'
+import { fitWithin, hasTransparency } from './image'
 
 describe('fitWithin', () => {
   it('shrinks a landscape photo to the max width', () => {
@@ -16,5 +16,21 @@ describe('fitWithin', () => {
 
   it('rounds to whole pixels', () => {
     expect(fitWithin(1000, 333, 400)).toEqual({ width: 400, height: 133 })
+  })
+})
+
+describe('hasTransparency', () => {
+  const pixels = (...alphas: number[]) => new Uint8ClampedArray(alphas.flatMap((a) => [10, 20, 30, a]))
+
+  it('is false when every pixel is fully opaque', () => {
+    expect(hasTransparency(pixels(255, 255, 255))).toBe(false)
+  })
+
+  it('is true when even one pixel is slightly see-through', () => {
+    expect(hasTransparency(pixels(255, 254, 255))).toBe(true)
+  })
+
+  it('is false for no pixels', () => {
+    expect(hasTransparency(new Uint8ClampedArray())).toBe(false)
   })
 })
