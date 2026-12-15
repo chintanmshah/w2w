@@ -1,4 +1,4 @@
-import { useObjectUrl } from '../hooks/useObjectUrl'
+import { useItemImageUrl } from '../hooks/useItemImageUrl'
 import type { Item } from '../types'
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function Thumb({ item, size, selected, onClick }: Props) {
-  const url = useObjectUrl(item.thumb)
+  const url = useItemImageUrl(item, 'thumb')
   const img = (
     <img
       className={`thumb${selected ? ' selected' : ''}`}

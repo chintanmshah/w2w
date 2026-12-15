@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { NotFound } from '../components/NotFound'
 import { Thumb } from '../components/Thumb'
 import { deleteItem, getItem, listItems } from '../db/items'
 import { outfitsWithItem } from '../db/outfits'
-import { useObjectUrl } from '../hooks/useObjectUrl'
+import { useItemImageUrl } from '../hooks/useItemImageUrl'
 import { daysBetween, formatDate, todayLocal } from '../lib/dates'
 import { useGoBack } from '../lib/nav'
 import { wearSummary } from '../lib/stats'
@@ -24,9 +25,11 @@ export function ItemDetailScreen() {
   const item = useLiveQuery(() => getItem(id).then((i) => i ?? null), [id])
   const outfits = useLiveQuery(() => outfitsWithItem(id), [id])
   const allItems = useLiveQuery(() => listItems())
-  const photo = useObjectUrl(item?.photo)
+  const photo = useItemImageUrl(item ?? undefined, 'photo')
+  const [deleting, setDeleting] = useState(false)
 
   if (item === undefined) return null
+  if (deleting) return null
   if (item === null) return <NotFound what="item" />
 
   const summary = wearSummary(item.id, outfits ?? [])
@@ -37,6 +40,7 @@ export function ItemDetailScreen() {
 
   async function onDelete() {
     if (!confirm('Delete this item? It will also be removed from past outfit logs.')) return
+    setDeleting(true) // hide the page so it doesn't flash "Not found" before navigating away
     await deleteItem(id)
     goBack()
   }
