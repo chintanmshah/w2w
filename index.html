@@ -9,10 +9,24 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Wardrobe" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212" />
+    <script>
+      // Apply a forced theme before the first paint so it doesn't flash. Mirrors applyTheme()
+      // in src/lib/theme.ts; 'system' needs nothing here, the media queries handle it.
+      try {
+        var t = localStorage.getItem('wardrobe:theme')
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t)
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.content = t === 'dark' ? '#121212' : '#f6f5f2'
+          })
+        }
+      } catch (e) {}
+    </script>
     <title>Wardrobe</title>
-    <script type="module" crossorigin src="./assets/index-3OJPAdCd.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DNuQf9G3.css">
+    <script type="module" crossorigin src="./assets/index-DA1lbTgB.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BFg2YYgt.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="root"></div>
