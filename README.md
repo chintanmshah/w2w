@@ -19,6 +19,7 @@
 
 - **Closet**: a photo grid of everything you own, filterable by category.
 - **Items**: each piece has a photo, name, category, type (jeans, skirt…), fit, the weather it suits, tags and notes. Add, edit or delete any of it.
+- **Cut-outs**: paste or pick a sticker cut-out (iPhone's "Copy Subject") and it keeps its transparent background, shown with a drop shadow and an optional white outline.
 - **Daily log**: record what you wore on any day: pick a date, tap the items.
 - **Worn with**: open any item to see when you last wore it, how often, and everything you've paired it with, ranked by how often.
 - **History**: every outfit you've logged, editable.
