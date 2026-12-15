@@ -1,6 +1,8 @@
 import { HashRouter, Route, Routes } from 'react-router'
 import { TabBar } from './components/TabBar'
 import { ClosetScreen } from './screens/ClosetScreen'
+import { ItemDetailScreen } from './screens/ItemDetailScreen'
+import { ItemFormScreen } from './screens/ItemFormScreen'
 
 function Placeholder({ title }: { title: string }) {
   return <h1>{title}</h1>
@@ -12,9 +14,9 @@ export default function App() {
       <main className="app">
         <Routes>
           <Route path="/" element={<ClosetScreen />} />
-          <Route path="/items/new" element={<Placeholder title="Add clothing" />} />
-          <Route path="/items/:id" element={<Placeholder title="Item" />} />
-          <Route path="/items/:id/edit" element={<Placeholder title="Edit item" />} />
+          <Route path="/items/new" element={<ItemFormScreen />} />
+          <Route path="/items/:id" element={<ItemDetailScreen />} />
+          <Route path="/items/:id/edit" element={<ItemFormScreen key="edit" />} />
           <Route path="/log" element={<Placeholder title="Log outfit" />} />
           <Route path="/log/:outfitId" element={<Placeholder title="Edit outfit" />} />
           <Route path="/history" element={<Placeholder title="History" />} />
