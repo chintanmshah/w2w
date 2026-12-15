@@ -2,6 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
 import App from './App.tsx'
+import { requestPersistence } from './lib/storage'
+
+void requestPersistence()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
