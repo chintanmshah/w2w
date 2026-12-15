@@ -2,9 +2,9 @@ import { NavLink } from 'react-router'
 
 const TABS = [
   { to: '/', label: 'Closet', icon: '👕', end: true },
-  { to: '/log', label: 'Log', icon: '＋', end: false },
+  { to: '/log', label: 'Log', icon: '📝', end: false },
   { to: '/history', label: 'History', icon: '📅', end: false },
-  { to: '/settings', label: 'Settings', icon: '⚙︎', end: false },
+  { to: '/settings', label: 'Settings', icon: '⚙️', end: false },
 ]
 
 export function TabBar() {
