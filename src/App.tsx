@@ -1,6 +1,7 @@
 import { HashRouter, Route, Routes } from 'react-router'
 import { InstallBanner } from './components/InstallBanner'
 import { TabBar } from './components/TabBar'
+import { UpdateBanner } from './components/UpdateBanner'
 import { ClosetScreen } from './screens/ClosetScreen'
 import { HistoryScreen } from './screens/HistoryScreen'
 import { LogScreen } from './screens/LogScreen'
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/settings" element={<SettingsScreen />} />
         </Routes>
       </main>
+      <UpdateBanner />
       <TabBar />
     </HashRouter>
   )

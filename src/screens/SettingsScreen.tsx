@@ -106,6 +106,9 @@ export function SettingsScreen() {
           {persisted === undefined ? '…' : persisted ? 'Yes — the phone won’t clear it to free space' : 'Not confirmed — add the app to your Home Screen'}
         </dd>
       </dl>
+
+      <h2>About</h2>
+      <p className="muted">Version {__APP_VERSION__}</p>
     </>
   )
 }
