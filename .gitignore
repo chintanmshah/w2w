@@ -35,3 +35,5 @@ logs
 # Temporary files
 *.tmp
 *.temp
+.superpowers/
+dev-dist/
