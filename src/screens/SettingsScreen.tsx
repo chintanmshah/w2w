@@ -3,6 +3,10 @@ import { BackupError, backupFileName, exportBackup, importBackup } from '../lib/
 import { todayLocal } from '../lib/dates'
 import { saveFile } from '../lib/share'
 import { formatBytes, isPersisted, storageEstimate } from '../lib/storage'
+import { setTheme, useThemePref } from '../hooks/useTheme'
+import { THEME_PREFS, type ThemePref } from '../lib/theme'
+
+const THEME_LABELS: Record<ThemePref, string> = { system: 'System', light: 'Light', dark: 'Dark' }
 
 type Status = { kind: 'ok' | 'error'; text: string } | null
 
@@ -14,6 +18,7 @@ export function SettingsScreen() {
   const [usage, setUsage] = useState<string>()
   const [persisted, setPersisted] = useState<boolean>()
   const [prepared, setPrepared] = useState<{ blob: Blob; name: string } | null>(null)
+  const theme = useThemePref()
 
   async function refreshStorage() {
     const est = await storageEstimate()
@@ -72,6 +77,23 @@ export function SettingsScreen() {
   return (
     <>
       <h1>Settings</h1>
+
+      <h2>Appearance</h2>
+      <div className="chips" role="radiogroup" aria-label="Theme">
+        {THEME_PREFS.map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="radio"
+            aria-checked={theme === t}
+            className={`chip${theme === t ? ' on' : ''}`}
+            onClick={() => setTheme(t)}
+          >
+            {THEME_LABELS[t]}
+          </button>
+        ))}
+      </div>
+      <p className="muted" style={{ fontSize: 13 }}>System follows your phone’s light or dark setting.</p>
 
       <h2>Backup</h2>
       <p className="muted">
