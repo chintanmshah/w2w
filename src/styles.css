@@ -9,6 +9,7 @@
   --danger: #b3261e;
   --on-accent: #ffffff;
   --tabbar-bg: rgba(255, 255, 255, 0.94);
+  --cutout-tile: #ebe9e3;
   color-scheme: light;
   --radius: 12px;
   --tabbar-h: 56px;
@@ -32,6 +33,7 @@
   --danger: #ff8a80;
   --on-accent: #0f1f1d;
   --tabbar-bg: rgba(30, 30, 30, 0.94);
+  --cutout-tile: #2b2a27;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -46,6 +48,7 @@
     --danger: #ff8a80;
     --on-accent: #0f1f1d;
     --tabbar-bg: rgba(30, 30, 30, 0.94);
+    --cutout-tile: #2b2a27;
     color-scheme: dark;
   }
 }
@@ -142,7 +145,31 @@ h2 { font-size: 17px; margin: 24px 0 8px; }
   background: var(--accent); color: var(--on-accent); font-size: 14px; display: flex; align-items: center; justify-content: center;
 }
 
+/* Cut-outs: shown whole on a soft tile, with a shadow and an optional white edge that follows the
+   garment's shape. The tile is on a wrapper (.cutout-box) because a drop-shadow filter on the image
+   would also shadow the image's own background as a square. */
+.thumb.cutout-box { display: block; position: relative; background: var(--cutout-tile); }
+.cutout-box > img, .photo-picker img.cutout {
+  display: block; width: 100%; height: 100%; object-fit: contain; padding: 10%;
+}
+.hero.cutout-box { background: var(--cutout-tile); padding: 16px; }
+.hero.cutout-box > img { max-height: calc(60vh - 32px); padding: 0; }
+.cutout { --edge: 1.5px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28)); }
+.cutout.outline {
+  filter: drop-shadow(var(--edge) 0 0 #fff) drop-shadow(calc(-1 * var(--edge)) 0 0 #fff)
+    drop-shadow(0 var(--edge) 0 #fff) drop-shadow(0 calc(-1 * var(--edge)) 0 #fff)
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+}
+.hero .cutout, .photo-picker .cutout { --edge: 2.5px; }
+
 /* Forms */
+.photo-actions {
+  display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px;
+}
+.check-row {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; min-height: 44px;
+}
+.check-row input { width: 20px; height: 20px; accent-color: var(--accent); }
 .field { margin-top: 16px; }
 .field > label, .field > .label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .input {

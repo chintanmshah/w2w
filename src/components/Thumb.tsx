@@ -1,4 +1,5 @@
 import { useItemImageUrl } from '../hooks/useItemImageUrl'
+import { cutoutClass } from '../lib/itemForm'
 import type { Item } from '../types'
 
 interface Props {
@@ -10,13 +11,14 @@ interface Props {
 
 export function Thumb({ item, size, selected, onClick }: Props) {
   const url = useItemImageUrl(item, 'thumb')
-  const img = (
-    <img
-      className={`thumb${selected ? ' selected' : ''}`}
-      src={url}
-      alt={item.name}
-      style={size ? { width: size } : undefined}
-    />
+  const cutout = cutoutClass(item)
+  const style = size ? { width: size } : undefined
+  const img = cutout ? (
+    <span className={`thumb cutout-box${selected ? ' selected' : ''}`} style={style}>
+      <img className={cutout} src={url} alt={item.name} />
+    </span>
+  ) : (
+    <img className={`thumb${selected ? ' selected' : ''}`} src={url} alt={item.name} style={style} />
   )
   if (!onClick) return img
   return (

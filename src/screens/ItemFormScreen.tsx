@@ -1,11 +1,12 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { NotFound } from '../components/NotFound'
 import { addItem, getItem, updateItem } from '../db/items'
 import { useObjectUrl } from '../hooks/useObjectUrl'
+import { imageFromPaste, readClipboardImage } from '../lib/clipboard'
 import { processPhoto } from '../lib/image'
 import { useGoBack } from '../lib/nav'
-import { draftFromItem, EMPTY_DRAFT, inputFromDraft, validateItemDraft, type ItemDraft } from '../lib/itemForm'
+import { cutoutClass, draftFromItem, EMPTY_DRAFT, inputFromDraft, validateItemDraft, type ItemDraft } from '../lib/itemForm'
 import { CATEGORIES, FITS, LABELS, WEATHERS, type Weather } from '../types'
 
 export function ItemFormScreen() {
@@ -31,14 +32,11 @@ export function ItemFormScreen() {
 
   const set = <K extends keyof ItemDraft>(key: K, value: ItemDraft[K]) => setDraft((d) => ({ ...d, [key]: value }))
 
-  async function onPhoto(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
+  async function loadPhoto(file: Blob) {
     setProcessing(true)
     try {
-      const { photo, thumb } = await processPhoto(file)
-      setDraft((d) => ({ ...d, photo, thumb }))
+      const { photo, thumb, transparent } = await processPhoto(file)
+      setDraft((d) => ({ ...d, photo, thumb, transparent }))
       setErrors((errs) => errs.filter((x) => x !== 'Add a photo.'))
     } catch (err) {
       setErrors([(err as Error).message])
@@ -46,6 +44,35 @@ export function ItemFormScreen() {
       setProcessing(false)
     }
   }
+
+  function onPhoto(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (file) void loadPhoto(file)
+  }
+
+  async function onPasteButton() {
+    try {
+      await loadPhoto(await readClipboardImage(navigator.clipboard))
+    } catch (err) {
+      setErrors([(err as Error).message])
+    }
+  }
+
+  // Cmd/Ctrl-V anywhere on the form pastes a picture. Text pastes are left alone so they still
+  // go into the field being typed in.
+  const loadPhotoRef = useRef(loadPhoto)
+  loadPhotoRef.current = loadPhoto
+  useEffect(() => {
+    function onPaste(e: ClipboardEvent) {
+      const file = imageFromPaste(e.clipboardData)
+      if (!file) return
+      e.preventDefault()
+      void loadPhotoRef.current(file)
+    }
+    document.addEventListener('paste', onPaste)
+    return () => document.removeEventListener('paste', onPaste)
+  }, [])
 
   function toggleWeather(w: Weather) {
     set('weather', draft.weather.includes(w) ? draft.weather.filter((x) => x !== w) : [...draft.weather, w])
@@ -84,13 +111,22 @@ export function ItemFormScreen() {
         {processing ? (
           <span>Processing photo…</span>
         ) : preview ? (
-          <img src={preview} alt="Selected clothing" />
+          <img src={preview} alt="Selected clothing" className={cutoutClass(draft)} />
         ) : (
           <span>Tap to take or choose a photo</span>
         )}
         <input className="visually-hidden" type="file" accept="image/*" onChange={onPhoto} />
       </label>
-      {preview && !processing && <p className="muted" style={{ textAlign: 'center' }}>Tap the photo to change it</p>}
+      <div className="photo-actions">
+        {preview && !processing && <span className="muted">Tap the photo to change it</span>}
+        <button type="button" className="btn" onClick={onPasteButton} disabled={processing}>Paste</button>
+      </div>
+      {draft.transparent && (
+        <label className="check-row">
+          <input type="checkbox" checked={draft.outline} onChange={(e) => set('outline', e.target.checked)} />
+          White outline
+        </label>
+      )}
 
       <div className="field">
         <label htmlFor="name">Name</label>

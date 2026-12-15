@@ -8,6 +8,7 @@ import { outfitsWithItem } from '../db/outfits'
 import { useItemImageUrl } from '../hooks/useItemImageUrl'
 import { daysBetween, formatDate, todayLocal } from '../lib/dates'
 import { useGoBack } from '../lib/nav'
+import { cutoutClass } from '../lib/itemForm'
 import { wearSummary } from '../lib/stats'
 import { CATEGORIES, LABELS, type Item } from '../types'
 
@@ -48,7 +49,11 @@ export function ItemDetailScreen() {
   return (
     <>
       <button type="button" className="back" onClick={goBack}>‹ Back</button>
-      {photo && <img className="hero" src={photo} alt={item.name} />}
+      {photo && (cutoutClass(item) ? (
+        <div className="hero cutout-box"><img className={cutoutClass(item)} src={photo} alt={item.name} /></div>
+      ) : (
+        <img className="hero" src={photo} alt={item.name} />
+      ))}
       <h1 style={{ marginTop: 12 }}>{item.name}</h1>
 
       <dl className="facts">
