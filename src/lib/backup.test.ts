@@ -77,6 +77,25 @@ describe('backup', () => {
     expect(err.message).toBe('This backup was made by a newer version of the app.')
   })
 
+  it('removes repeated items within an imported outfit', async () => {
+    const { jeans, tee } = await seed()
+    const data = JSON.parse(await (await exportBackup()).text())
+    data.outfits[0].itemIds = [jeans.id, tee.id, jeans.id]
+    await importBackup(new Blob([JSON.stringify(data)]))
+    const [outfit] = await listOutfits()
+    expect(outfit.itemIds).toEqual([jeans.id, tee.id])
+  })
+
+  it('rejects a backup with two outfits sharing an id, with a readable message', async () => {
+    await seed()
+    const data = JSON.parse(await (await exportBackup()).text())
+    data.outfits.push({ ...data.outfits[0] })
+    const err = await importBackup(new Blob([JSON.stringify(data)])).catch((e) => e)
+    expect(err).toBeInstanceOf(BackupError)
+    expect(err.message).toBe('The backup file is damaged.')
+    expect(await listOutfits()).toHaveLength(1)
+  })
+
   it('names the file by date', () => {
     expect(backupFileName('2026-12-15')).toBe('wardrobe-backup-2026-12-15.json')
   })

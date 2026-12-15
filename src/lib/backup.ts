@@ -125,7 +125,7 @@ function readOutfit(raw: unknown, itemIds: Set<string>): Outfit {
   ) {
     throw new BackupError(DAMAGED)
   }
-  return { id: raw.id, date: raw.date, itemIds: raw.itemIds, notes: raw.notes, createdAt: raw.createdAt }
+  return { id: raw.id, date: raw.date, itemIds: [...new Set(raw.itemIds)], notes: raw.notes, createdAt: raw.createdAt }
 }
 
 /** Fully validates a backup's text. Throws BackupError with a message fit to show the user. */
@@ -145,6 +145,7 @@ export async function parseBackup(text: string): Promise<{ items: Item[]; outfit
   const ids = new Set(items.map((i) => i.id))
   if (ids.size !== items.length) throw new BackupError(DAMAGED)
   const outfits = data.outfits.map((o) => readOutfit(o, ids))
+  if (new Set(outfits.map((o) => o.id)).size !== outfits.length) throw new BackupError(DAMAGED)
   return { items, outfits }
 }
 
