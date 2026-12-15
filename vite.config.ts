@@ -46,6 +46,6 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
-    setupFiles: ['fake-indexeddb/auto'],
+    setupFiles: ['src/test/setupTz.ts', 'fake-indexeddb/auto'],
   },
 })

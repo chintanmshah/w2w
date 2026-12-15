@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { daysBetween, formatDate, todayLocal } from './dates'
 
 describe('todayLocal', () => {
+  it('runs in a time zone behind UTC, so local-vs-UTC mistakes show up', () => {
+    // Tests pin TZ to America/Los_Angeles (see src/test/setupTz.ts).
+    expect(new Date(2026, 11, 15, 23, 30).getTimezoneOffset()).toBeGreaterThan(0)
+  })
+
+  it('would differ from the UTC date late in the evening', () => {
+    const lateEvening = new Date(2026, 11, 15, 23, 30)
+    expect(lateEvening.toISOString().slice(0, 10)).toBe('2026-12-16')
+    expect(todayLocal(lateEvening)).toBe('2026-12-15')
+  })
+
   it('uses the local date, not UTC', () => {
     const lateEvening = new Date(2026, 11, 15, 23, 30)
     expect(todayLocal(lateEvening)).toBe('2026-12-15')
