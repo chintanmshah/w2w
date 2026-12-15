@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Thumb } from '../components/Thumb'
 import { listItems } from '../db/items'
@@ -16,6 +16,9 @@ export function LogScreen() {
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
   const [loaded, setLoaded] = useState(!outfitId)
+  const [saving, setSaving] = useState(false)
+  // A ref, not just state: two taps can land before React re-renders the disabled button.
+  const savingRef = useRef(false)
 
   useEffect(() => {
     if (!outfitId) return
@@ -34,6 +37,7 @@ export function LogScreen() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    if (savingRef.current) return
     if (!date) {
       setError('Pick a date.')
       return
@@ -41,12 +45,16 @@ export function LogScreen() {
     // Ignore selections for items deleted since the outfit was opened.
     const known = new Set((items ?? []).map((i) => i.id))
     const itemIds = selected.filter((id) => known.has(id))
+    savingRef.current = true
+    setSaving(true)
     try {
       if (outfitId) await updateOutfit(outfitId, { date, itemIds, notes: notes.trim() })
       else await addOutfit({ date, itemIds, notes: notes.trim() })
       navigate('/history')
     } catch (err) {
       setError((err as Error).message)
+      savingRef.current = false
+      setSaving(false)
     }
   }
 
@@ -102,7 +110,7 @@ export function LogScreen() {
       {error && <p className="error" role="alert">{error}</p>}
 
       <div className="btn-row">
-        <button type="submit" className="btn primary">{outfitId ? 'Save changes' : 'Log outfit'}</button>
+        <button type="submit" className="btn primary" disabled={saving}>{outfitId ? 'Save changes' : 'Log outfit'}</button>
       </div>
     </form>
   )

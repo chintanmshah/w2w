@@ -17,6 +17,9 @@ function render(bitmap: ImageBitmap, max: number): Promise<Blob> {
   canvas.height = height
   const ctx = canvas.getContext('2d')
   if (!ctx) return Promise.reject(new Error('Could not process the photo.'))
+  // JPEG has no transparency: paint white first so cut-out (lifted subject) PNGs don't turn black.
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, width, height)
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(bitmap, 0, 0, width, height)
   return new Promise((resolve, reject) =>

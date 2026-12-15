@@ -13,6 +13,7 @@ export function SettingsScreen() {
   const [busy, setBusy] = useState(false)
   const [usage, setUsage] = useState<string>()
   const [persisted, setPersisted] = useState<boolean>()
+  const [prepared, setPrepared] = useState<{ blob: Blob; name: string } | null>(null)
 
   async function refreshStorage() {
     const est = await storageEstimate()
@@ -24,16 +25,28 @@ export function SettingsScreen() {
     void refreshStorage()
   }, [])
 
-  async function onExport() {
+  // Step 1: build the backup. Step 2 (a separate tap) hands it to the share sheet, because
+  // iOS only opens the share sheet straight after a tap, not after a long export.
+  async function onPrepare() {
     setBusy(true)
     setStatus(null)
     try {
-      await saveFile(await exportBackup(), backupFileName(todayLocal()))
-      setStatus({ kind: 'ok', text: 'Backup ready. Keep it somewhere safe, like iCloud Drive.' })
+      setPrepared({ blob: await exportBackup(), name: backupFileName(todayLocal()) })
     } catch (err) {
       setStatus({ kind: 'error', text: `Export failed: ${(err as Error).message}` })
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function onSave() {
+    if (!prepared) return
+    try {
+      await saveFile(prepared.blob, prepared.name)
+      setPrepared(null)
+      setStatus({ kind: 'ok', text: 'Backup saved. Keep it somewhere safe, like iCloud Drive.' })
+    } catch (err) {
+      setStatus({ kind: 'error', text: `Export failed: ${(err as Error).message}` })
     }
   }
 
@@ -66,7 +79,15 @@ export function SettingsScreen() {
         don’t lose them if the phone is lost or reset.
       </p>
       <div className="btn-row">
-        <button type="button" className="btn primary" onClick={onExport} disabled={busy}>Export backup</button>
+        {prepared ? (
+          <button type="button" className="btn primary" onClick={onSave}>
+            Save backup ({formatBytes(prepared.blob.size)})
+          </button>
+        ) : (
+          <button type="button" className="btn primary" onClick={onPrepare} disabled={busy}>
+            {busy ? 'Preparing…' : 'Export backup'}
+          </button>
+        )}
         <label className="btn" aria-disabled={busy}>
           Import backup
           <input className="visually-hidden" type="file" accept="application/json,.json" onChange={onImport} disabled={busy} />

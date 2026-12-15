@@ -1,4 +1,5 @@
 import { HashRouter, Route, Routes } from 'react-router'
+import { InstallBanner } from './components/InstallBanner'
 import { TabBar } from './components/TabBar'
 import { ClosetScreen } from './screens/ClosetScreen'
 import { HistoryScreen } from './screens/HistoryScreen'
@@ -11,6 +12,7 @@ export default function App() {
   return (
     <HashRouter>
       <main className="app">
+        <InstallBanner />
         <Routes>
           <Route path="/" element={<ClosetScreen />} />
           <Route path="/items/new" element={<ItemFormScreen />} />
