@@ -96,6 +96,21 @@ describe('backup', () => {
     expect(await listOutfits()).toHaveLength(1)
   })
 
+  it('round-trips an empty wardrobe', async () => {
+    const blob = await exportBackup()
+    expect(JSON.parse(await blob.text()).items).toEqual([])
+    expect(await importBackup(blob)).toEqual({ items: 0, outfits: 0 })
+  })
+
+  it('round-trips three items as valid JSON', async () => {
+    await seed()
+    await addItem(itemInput({ name: 'Third' }))
+    const blob = await exportBackup()
+    expect(JSON.parse(await blob.text()).items).toHaveLength(3)
+    await resetDb()
+    expect(await importBackup(blob)).toEqual({ items: 3, outfits: 1 })
+  })
+
   it('names the file by date', () => {
     expect(backupFileName('2026-12-15')).toBe('wardrobe-backup-2026-12-15.json')
   })

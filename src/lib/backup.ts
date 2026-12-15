@@ -50,22 +50,34 @@ function dataUrlToBlob(url: string): Blob {
   return new Blob([bytes], { type: match[1] })
 }
 
+/**
+ * Builds the backup as a Blob of small parts, one per item, so the whole wardrobe never has to
+ * exist as one giant string in memory (the browser can keep Blob parts off the JS heap).
+ */
 export async function exportBackup(): Promise<Blob> {
-  const [items, outfits] = await Promise.all([db.items.toArray(), db.outfits.toArray()])
-  const file: BackupFile = {
+  const header: Omit<BackupFile, 'items' | 'outfits'> = {
     app: APP_ID,
     version: VERSION,
     exportedAt: new Date().toISOString(),
-    items: await Promise.all(
-      items.map(async (item) => ({
-        ...item,
-        photo: await blobToDataUrl(item.photo),
-        thumb: await blobToDataUrl(item.thumb),
-      })),
-    ),
-    outfits,
   }
-  return new Blob([JSON.stringify(file)], { type: 'application/json' })
+  const outfits = await db.outfits.toArray()
+  const ids = await db.items.toCollection().primaryKeys()
+
+  const parts: BlobPart[] = [JSON.stringify(header).slice(0, -1), ',"items":[']
+  let wrote = false
+  for (const id of ids) {
+    const item = await db.items.get(id)
+    if (!item) continue // deleted while exporting
+    const entry: BackupItem = {
+      ...item,
+      photo: await blobToDataUrl(item.photo),
+      thumb: await blobToDataUrl(item.thumb),
+    }
+    parts.push((wrote ? ',' : '') + JSON.stringify(entry))
+    wrote = true
+  }
+  parts.push('],"outfits":', JSON.stringify(outfits), '}')
+  return new Blob(parts, { type: 'application/json' })
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
