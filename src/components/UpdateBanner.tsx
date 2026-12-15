@@ -1,4 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { setRegistration } from '../lib/sw'
 
 /** Registers the offline service worker and offers a reload when a new version is ready. */
 export function UpdateBanner() {
@@ -7,6 +8,7 @@ export function UpdateBanner() {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, registration) {
+      setRegistration(registration)
       if (!registration) return
       // Home Screen apps on iOS resume without reloading, so look for updates on every return.
       document.addEventListener('visibilitychange', () => {

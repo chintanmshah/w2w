@@ -5,6 +5,15 @@ import { saveFile } from '../lib/share'
 import { formatBytes, isPersisted, storageEstimate } from '../lib/storage'
 import { setTheme, useThemePref } from '../hooks/useTheme'
 import { THEME_PREFS, type ThemePref } from '../lib/theme'
+import { checkForAppUpdate } from '../lib/sw'
+import { compareBuilds, fetchLatestBuild, formatBuild, type BuildInfo, type BuildStatus } from '../lib/version'
+
+const RUNNING: BuildInfo = __APP_BUILD__
+
+type UpdateCheck =
+  | { state: 'checking' }
+  | { state: 'done'; status: BuildStatus; latest: BuildInfo }
+  | { state: 'unavailable' }
 
 const THEME_LABELS: Record<ThemePref, string> = { system: 'System', light: 'Light', dark: 'Dark' }
 
@@ -19,6 +28,17 @@ export function SettingsScreen() {
   const [persisted, setPersisted] = useState<boolean>()
   const [prepared, setPrepared] = useState<{ blob: Blob; name: string } | null>(null)
   const theme = useThemePref()
+  const [check, setCheck] = useState<UpdateCheck | null>(null)
+
+  async function onCheckUpdates() {
+    setCheck({ state: 'checking' })
+    const [latest] = await Promise.all([fetchLatestBuild(), checkForAppUpdate()])
+    setCheck(latest ? { state: 'done', status: compareBuilds(RUNNING, latest), latest } : { state: 'unavailable' })
+  }
+
+  useEffect(() => {
+    if (!RUNNING.dev) void onCheckUpdates()
+  }, [])
 
   async function refreshStorage() {
     const est = await storageEstimate()
@@ -130,7 +150,34 @@ export function SettingsScreen() {
       </dl>
 
       <h2>About</h2>
-      <p className="muted">Version {__APP_VERSION__}</p>
+      <dl className="facts">
+        <dt>Version</dt>
+        <dd>{formatBuild(RUNNING)}</dd>
+        {check?.state === 'done' && check.status !== 'latest' && (
+          <>
+            <dt>Published</dt>
+            <dd>{formatBuild(check.latest)}</dd>
+          </>
+        )}
+      </dl>
+      <div className="btn-row">
+        <button type="button" className="btn" onClick={onCheckUpdates} disabled={check?.state === 'checking'}>
+          {check?.state === 'checking' ? 'Checking…' : 'Check for updates'}
+        </button>
+      </div>
+      {check && check.state !== 'checking' && (
+        <p className={check.state === 'done' && check.status === 'outdated' ? 'notice' : 'muted'} role="status">
+          {check.state === 'unavailable'
+            ? RUNNING.dev
+              ? 'Development server: there is no published version to compare with.'
+              : 'Couldn’t check right now — you may be offline.'
+            : check.status === 'latest'
+              ? 'You’re on the latest version.'
+              : check.status === 'outdated'
+                ? 'A newer version is published. Tap Reload in the banner when it appears (or close and reopen the app).'
+                : 'This copy is newer than the published version.'}
+        </p>
+      )}
     </>
   )
 }
