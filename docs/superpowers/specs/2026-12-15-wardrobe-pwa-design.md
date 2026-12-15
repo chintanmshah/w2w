@@ -51,3 +51,12 @@ A personal digital wardrobe that lives entirely on the user's iPhone. The user p
 - Import replaces all data, only after the file is fully validated, in one transaction.
 - Backup format: one JSON file with photos as base64 data URLs.
 - Screens: Closet, Log, History, Settings (bottom tab bar), plus Item detail and Item form.
+
+## Changes after the baseline
+
+- Export is two taps (prepare, then save) so iOS still allows the share sheet; falls back to a download.
+- A banner asks people to use the Home Screen app, since its storage is separate from Safari's.
+- Transparent photos get a white background; very large photos (over 16 MP) decode straight at 1600px.
+- Backups are written piece by piece; import removes repeated item ids and rejects duplicate outfit ids.
+- New versions wait for the user to tap Reload (service worker in prompt mode) and are checked whenever the app returns to the foreground.
+- The closet filter, its scroll position and an unsaved outfit log survive moving between screens.
