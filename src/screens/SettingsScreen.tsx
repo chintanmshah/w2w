@@ -3,7 +3,9 @@ import { BackupError, backupFileName, exportBackup, importBackup } from '../lib/
 import { todayLocal } from '../lib/dates'
 import { saveFile } from '../lib/share'
 import { formatBytes, isPersisted, storageEstimate } from '../lib/storage'
+import { setClosetView, useClosetView } from '../hooks/useClosetView'
 import { setTheme, useThemePref } from '../hooks/useTheme'
+import { CLOSET_VIEWS, type ClosetView } from '../lib/closetView'
 import { THEME_PREFS, type ThemePref } from '../lib/theme'
 import { checkForAppUpdate } from '../lib/sw'
 import { compareBuilds, fetchLatestBuild, formatBuild, type BuildInfo, type BuildStatus } from '../lib/version'
@@ -16,6 +18,7 @@ type UpdateCheck =
   | { state: 'unavailable' }
 
 const THEME_LABELS: Record<ThemePref, string> = { system: 'System', light: 'Light', dark: 'Dark' }
+const VIEW_LABELS: Record<ClosetView, string> = { sections: 'By category', grid: 'Combined' }
 
 type Status = { kind: 'ok' | 'error'; text: string } | null
 
@@ -28,6 +31,7 @@ export function SettingsScreen() {
   const [persisted, setPersisted] = useState<boolean>()
   const [prepared, setPrepared] = useState<{ blob: Blob; name: string } | null>(null)
   const theme = useThemePref()
+  const closetView = useClosetView()
   const [check, setCheck] = useState<UpdateCheck | null>(null)
 
   async function onCheckUpdates() {
@@ -114,6 +118,25 @@ export function SettingsScreen() {
         ))}
       </div>
       <p className="muted" style={{ fontSize: 13 }}>System follows your phone’s light or dark setting.</p>
+
+      <h2>Closet layout</h2>
+      <div className="chips" role="radiogroup" aria-label="Closet layout">
+        {CLOSET_VIEWS.map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={closetView === v}
+            className={`chip${closetView === v ? ' on' : ''}`}
+            onClick={() => setClosetView(v)}
+          >
+            {VIEW_LABELS[v]}
+          </button>
+        ))}
+      </div>
+      <p className="muted" style={{ fontSize: 13 }}>
+        By category shows a row for each kind of clothing. Combined shows everything in one grid with filters.
+      </p>
 
       <h2>Backup</h2>
       <p className="muted">
