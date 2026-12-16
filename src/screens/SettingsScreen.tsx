@@ -135,7 +135,7 @@ export function SettingsScreen() {
         ))}
       </div>
       <p className="muted" style={{ fontSize: 13 }}>
-        By category shows a row for each kind of clothing. Combined shows everything in one grid with filters.
+        Used by the Closet and Log. By category gives each kind of clothing its own row, sort and filters. Combined shows everything in one grid with one set of filters, cleared each time you switch to it.
       </p>
 
       <h2>Backup</h2>

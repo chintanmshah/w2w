@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Outfit } from '../types'
-import { formatSinceWorn, lastWornByItem, wearSummary } from './stats'
+import { formatSinceWorn, wearIndex, wearSummary } from './stats'
 
 let n = 0
 const outfit = (date: string, itemIds: string[]): Outfit => ({
@@ -40,15 +40,16 @@ describe('wearSummary', () => {
   })
 })
 
-describe('lastWornByItem', () => {
+describe('wearIndex', () => {
   const o = (date: string, itemIds: string[]) => ({ id: date, date, itemIds, notes: '', createdAt: 0 })
 
-  it('keeps the latest past date per item and skips future logs', () => {
-    const last = lastWornByItem(
+  it('counts wears and days since the latest past wear, skipping future logs', () => {
+    const wear = wearIndex(
       [o('2026-01-05', ['a', 'b']), o('2026-02-01', ['a']), o('2026-03-01', ['b', 'c'])],
       '2026-02-15',
     )
-    expect(Object.fromEntries(last)).toEqual({ a: '2026-02-01', b: '2026-01-05' })
+    expect(Object.fromEntries(wear.days)).toEqual({ a: 14, b: 41 })
+    expect(Object.fromEntries(wear.count)).toEqual({ a: 2, b: 1 })
   })
 })
 

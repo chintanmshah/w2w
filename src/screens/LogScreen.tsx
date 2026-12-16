@@ -1,22 +1,20 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { ClosetBrowser } from '../components/ClosetBrowser'
 import { Thumb } from '../components/Thumb'
 import { NotFound } from '../components/NotFound'
 import { listItems } from '../db/items'
-import { useLastWornLabel } from '../hooks/useLastWorn'
 import { addOutfit, getOutfit, updateOutfit } from '../db/outfits'
 import { todayLocal } from '../lib/dates'
 import { clearLogDraft, loadLogDraft, saveLogDraft } from '../lib/drafts'
 import { useGoBack } from '../lib/nav'
-import { CATEGORIES, LABELS } from '../types'
 
 export function LogScreen() {
   const { outfitId } = useParams()
   const navigate = useNavigate()
   const goBack = useGoBack('/history')
   const items = useLiveQuery(() => listItems())
-  const wornLabel = useLastWornLabel()
   // A new log keeps its unsaved state for the session, so switching tabs doesn't lose it.
   const [draft] = useState(() => (outfitId ? null : loadLogDraft(sessionStorage)))
   const [date, setDate] = useState(draft?.date ?? todayLocal())
@@ -86,6 +84,8 @@ export function LogScreen() {
   }
 
   if (!loaded || !items) return null
+  const byId = new Map(items.map((i) => [i.id, i]))
+  const picked = selected.flatMap((id) => byId.get(id) ?? [])
   if (missing) return <NotFound what="outfit" />
 
   if (items.length === 0) {
@@ -102,7 +102,7 @@ export function LogScreen() {
   }
 
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={onSubmit} className="with-tray">
       {outfitId && <button type="button" className="back" onClick={goBack}>‹ Back</button>}
       <h1>{outfitId ? 'Edit outfit' : 'What are you wearing?'}</h1>
 
@@ -111,38 +111,15 @@ export function LogScreen() {
         <input id="date" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       </div>
 
-      <p className="muted" style={{ marginTop: 16 }}>
-        {selected.length === 0 ? 'Tap the items you wore.' : `${selected.length} selected`}
-        {!outfitId && (selected.length > 0 || notes) && (
-          <>
-            {' · '}
-            <button type="button" className="back" style={{ minHeight: 0, padding: 0 }} onClick={startOver}>
-              Start over
-            </button>
-          </>
-        )}
-      </p>
+      {!outfitId && (selected.length > 0 || notes) && (
+        <p className="muted" style={{ marginTop: 12 }}>
+          <button type="button" className="link-btn" onClick={startOver}>Start over</button>
+        </p>
+      )}
 
-      {CATEGORIES.map((cat) => {
-        const group = items.filter((i) => i.category === cat)
-        if (group.length === 0) return null
-        return (
-          <section key={cat}>
-            <h2>{LABELS[cat]}</h2>
-            <div className="grid">
-              {group.map((item) => (
-                <Thumb
-                  key={item.id}
-                  item={item}
-                  badge={wornLabel(item.id)}
-                  selected={selected.includes(item.id)}
-                  onClick={() => toggle(item.id)}
-                />
-              ))}
-            </div>
-          </section>
-        )
-      })}
+      <div style={{ marginTop: 16 }}>
+        <ClosetBrowser items={items} selected={selected} onItem={(item) => toggle(item.id)} />
+      </div>
 
       <div className="field">
         <label htmlFor="notes">Notes</label>
@@ -151,8 +128,29 @@ export function LogScreen() {
 
       {error && <p className="error" role="alert">{error}</p>}
 
-      <div className="btn-row">
-        <button type="submit" className="btn primary" disabled={saving}>{outfitId ? 'Save changes' : 'Log outfit'}</button>
+      {/* Picked items stay here even when a filter or a folded section hides them in the list. */}
+      <div className="pick-tray" aria-label="Picked items">
+        {picked.length === 0 ? (
+          <span className="muted">Tap the items you wore.</span>
+        ) : (
+          <div className="pick-thumbs">
+            {picked.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="pick-thumb"
+                aria-label={`Remove ${item.name}`}
+                onClick={() => toggle(item.id)}
+              >
+                <Thumb item={item} />
+              </button>
+            ))}
+          </div>
+        )}
+        <button type="submit" className="btn primary" disabled={saving || picked.length === 0}>
+          {outfitId ? 'Save' : 'Log'}
+          {picked.length > 0 && ` ${picked.length}`}
+        </button>
       </div>
     </form>
   )

@@ -1,3 +1,4 @@
+import { daysBetween } from './dates'
 import type { Outfit } from '../types'
 
 export interface WornWith {
@@ -38,20 +39,29 @@ export function wearSummary(itemId: string, outfits: Outfit[]): WearSummary {
   return { lastWorn, timesWorn, wornWith }
 }
 
-/** Most recent day each item was worn, ignoring outfits logged for days after `today`. */
-export function lastWornByItem(outfits: Outfit[], today: string): Map<string, string> {
+/** Per item: whole days since it was last worn, and how many times it has been worn. */
+export interface Wear {
+  days: Map<string, number>
+  count: Map<string, number>
+}
+
+/** Builds the wear index from outfits, ignoring any logged for days after `today`. */
+export function wearIndex(outfits: Outfit[], today: string): Wear {
   const last = new Map<string, string>()
+  const count = new Map<string, number>()
   for (const outfit of outfits) {
     if (outfit.date > today) continue
     for (const id of outfit.itemIds) {
+      count.set(id, (count.get(id) ?? 0) + 1)
       const prev = last.get(id)
       if (prev === undefined || outfit.date > prev) last.set(id, outfit.date)
     }
   }
-  return last
+  const days = new Map([...last].map(([id, date]) => [id, daysBetween(date, today)]))
+  return { days, count }
 }
 
-const MONTH_DAYS = 365 / 12
+export const MONTH_DAYS = 365 / 12
 
 /** Rounds down to one decimal place and drops a trailing ".0" (2.57 → "2.5", 3.0 → "3"). */
 function floor1(n: number): string {
