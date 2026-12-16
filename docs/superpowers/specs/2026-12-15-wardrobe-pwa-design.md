@@ -62,4 +62,4 @@ A personal digital wardrobe that lives entirely on the user's iPhone. The user p
 - The closet filter, its scroll position and an unsaved outfit log survive moving between screens.
 - Theme setting: System (follows the phone), Light or Dark; stored on the device and applied before first paint.
 - Settings → About shows the running build (commit, build time) and compares it with the published `version.json`.
-- Cut-out photos keep their transparency (stored as PNG) and can be pasted; they show whole with a drop shadow and an optional per-item white outline. See `2026-12-15-cutout-photos-design.md`.
+- Cut-out photos keep their transparency (stored as PNG) and can be pasted; they show whole, floating with no tile in lists, with a drop shadow and an optional per-item white outline. See `2026-12-15-cutout-photos-design.md`.

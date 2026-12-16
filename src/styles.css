@@ -145,10 +145,11 @@ h2 { font-size: 17px; margin: 24px 0 8px; }
   background: var(--accent); color: var(--on-accent); font-size: 14px; display: flex; align-items: center; justify-content: center;
 }
 
-/* Cut-outs: shown whole on a soft tile, with a shadow and an optional white edge that follows the
+/* Cut-outs: shown whole (on a soft tile on the item page only), with a shadow and an optional white edge that follows the
    garment's shape. The tile is on a wrapper (.cutout-box) because a drop-shadow filter on the image
    would also shadow the image's own background as a square. */
-.thumb.cutout-box { display: block; position: relative; background: var(--cutout-tile); }
+/* Thumbnails float straight on the page: no tile behind them. */
+.thumb.cutout-box { display: block; position: relative; background: none; }
 .cutout-box > img, .photo-picker img.cutout {
   display: block; width: 100%; height: 100%; object-fit: contain; padding: 10%;
 }
