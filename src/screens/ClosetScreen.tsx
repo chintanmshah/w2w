@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Thumb } from '../components/Thumb'
 import { listItems } from '../db/items'
 import { useClosetView } from '../hooks/useClosetView'
+import { useLastWornLabel } from '../hooks/useLastWorn'
 import { groupByCategory, loadCollapsed, saveCollapsed } from '../lib/closetView'
 import { parseCategory } from '../lib/drafts'
 import { CATEGORIES, LABELS, type Category, type Item } from '../types'
@@ -29,6 +30,7 @@ export function ClosetScreen() {
   const items = useLiveQuery(() => listItems(filter), [filter])
   const navigate = useNavigate()
   const open = (item: Item) => navigate(`/items/${item.id}`)
+  const wornLabel = useLastWornLabel()
 
   // Remember the scroll position when leaving, and restore it once the items have loaded.
   const restored = useRef(false)
@@ -44,9 +46,9 @@ export function ClosetScreen() {
     <>
       <h1>Closet</h1>
       {view === 'grid' ? (
-        <CombinedGrid items={items} filter={filter} setFilter={setFilter} onOpen={open} />
+        <CombinedGrid items={items} filter={filter} setFilter={setFilter} onOpen={open} wornLabel={wornLabel} />
       ) : (
-        <CategorySections items={items} onOpen={open} />
+        <CategorySections items={items} onOpen={open} wornLabel={wornLabel} />
       )}
       <Link to="/items/new" className="fab" aria-label="Add clothing"><span className="plus" aria-hidden /></Link>
     </>
@@ -58,9 +60,10 @@ interface GridProps {
   filter: Category | undefined
   setFilter: (c: Category | undefined) => void
   onOpen: (item: Item) => void
+  wornLabel: (itemId: string) => string | undefined
 }
 
-function CombinedGrid({ items, filter, setFilter, onOpen }: GridProps) {
+function CombinedGrid({ items, filter, setFilter, onOpen, wornLabel }: GridProps) {
   return (
     <>
       <div className="chips">
@@ -81,13 +84,19 @@ function CombinedGrid({ items, filter, setFilter, onOpen }: GridProps) {
       )}
 
       <div className="grid">
-        {items?.map((item) => <Thumb key={item.id} item={item} onClick={() => onOpen(item)} />)}
+        {items?.map((item) => <Thumb key={item.id} item={item} badge={wornLabel(item.id)} onClick={() => onOpen(item)} />)}
       </div>
     </>
   )
 }
 
-function CategorySections({ items, onOpen }: { items: Item[] | undefined; onOpen: (item: Item) => void }) {
+interface SectionsProps {
+  items: Item[] | undefined
+  onOpen: (item: Item) => void
+  wornLabel: (itemId: string) => string | undefined
+}
+
+function CategorySections({ items, onOpen, wornLabel }: SectionsProps) {
   const [collapsed, setCollapsed] = useState(() => loadCollapsed(localStorage))
 
   function toggle(c: Category) {
@@ -122,7 +131,7 @@ function CategorySections({ items, onOpen }: { items: Item[] | undefined; onOpen
               <div className="shelf" id={rowId} role="list" aria-label={SECTION_LABELS[category]}>
                 {group.map((item) => (
                   <div key={item.id} role="listitem" className="shelf-item">
-                    <Thumb item={item} onClick={() => onOpen(item)} />
+                    <Thumb item={item} badge={wornLabel(item.id)} onClick={() => onOpen(item)} />
                   </div>
                 ))}
               </div>

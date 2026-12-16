@@ -7,9 +7,11 @@ interface Props {
   size?: number
   selected?: boolean
   onClick?: () => void
+  /** Small label in the image's bottom-right corner, such as time since last worn. */
+  badge?: string
 }
 
-export function Thumb({ item, size, selected, onClick }: Props) {
+export function Thumb({ item, size, selected, onClick, badge }: Props) {
   const url = useItemImageUrl(item, 'thumb')
   const cutout = cutoutClass(item)
   const style = size ? { width: size } : undefined
@@ -20,10 +22,18 @@ export function Thumb({ item, size, selected, onClick }: Props) {
   ) : (
     <img className={`thumb${selected ? ' selected' : ''}`} src={url} alt={item.name} style={style} />
   )
-  if (!onClick) return img
+  const pic = badge ? (
+    <span className="thumb-frame">
+      {img}
+      <span className="worn-badge" title={`Last worn ${badge} ago`}>{badge}</span>
+    </span>
+  ) : (
+    img
+  )
+  if (!onClick) return pic
   return (
     <button type="button" className="tile thumb-wrap" onClick={onClick} aria-pressed={selected}>
-      {img}
+      {pic}
       {selected && <span className="check" aria-hidden>✓</span>}
       <div className="name">{item.name}</div>
     </button>

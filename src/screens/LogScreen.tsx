@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { Thumb } from '../components/Thumb'
 import { NotFound } from '../components/NotFound'
 import { listItems } from '../db/items'
+import { useLastWornLabel } from '../hooks/useLastWorn'
 import { addOutfit, getOutfit, updateOutfit } from '../db/outfits'
 import { todayLocal } from '../lib/dates'
 import { clearLogDraft, loadLogDraft, saveLogDraft } from '../lib/drafts'
@@ -15,6 +16,7 @@ export function LogScreen() {
   const navigate = useNavigate()
   const goBack = useGoBack('/history')
   const items = useLiveQuery(() => listItems())
+  const wornLabel = useLastWornLabel()
   // A new log keeps its unsaved state for the session, so switching tabs doesn't lose it.
   const [draft] = useState(() => (outfitId ? null : loadLogDraft(sessionStorage)))
   const [date, setDate] = useState(draft?.date ?? todayLocal())
@@ -129,7 +131,13 @@ export function LogScreen() {
             <h2>{LABELS[cat]}</h2>
             <div className="grid">
               {group.map((item) => (
-                <Thumb key={item.id} item={item} selected={selected.includes(item.id)} onClick={() => toggle(item.id)} />
+                <Thumb
+                  key={item.id}
+                  item={item}
+                  badge={wornLabel(item.id)}
+                  selected={selected.includes(item.id)}
+                  onClick={() => toggle(item.id)}
+                />
               ))}
             </div>
           </section>

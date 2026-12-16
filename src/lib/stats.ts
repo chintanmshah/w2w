@@ -37,3 +37,34 @@ export function wearSummary(itemId: string, outfits: Outfit[]): WearSummary {
   )
   return { lastWorn, timesWorn, wornWith }
 }
+
+/** Most recent day each item was worn, ignoring outfits logged for days after `today`. */
+export function lastWornByItem(outfits: Outfit[], today: string): Map<string, string> {
+  const last = new Map<string, string>()
+  for (const outfit of outfits) {
+    if (outfit.date > today) continue
+    for (const id of outfit.itemIds) {
+      const prev = last.get(id)
+      if (prev === undefined || outfit.date > prev) last.set(id, outfit.date)
+    }
+  }
+  return last
+}
+
+const MONTH_DAYS = 365 / 12
+
+/** Rounds down to one decimal place and drops a trailing ".0" (2.57 → "2.5", 3.0 → "3"). */
+function floor1(n: number): string {
+  return String(Math.floor(n * 10 + 1e-9) / 10)
+}
+
+/**
+ * A short "time since" label for a badge: days under a week (0d–6d), weeks under a month
+ * (1w–4.2w), months under a year (1mo–11.9mo), then years (1y, 2.3y). Always rounded down.
+ */
+export function formatSinceWorn(days: number): string {
+  if (days < 7) return `${days}d`
+  if (days < MONTH_DAYS) return `${floor1(days / 7)}w`
+  if (days < 365) return `${floor1(days / MONTH_DAYS)}mo`
+  return `${floor1(days / 365)}y`
+}
