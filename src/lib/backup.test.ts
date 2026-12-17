@@ -119,6 +119,14 @@ describe('backup', () => {
     expect(await getItem(cut.id)).toMatchObject({ transparent: true, outline: false })
   })
 
+  it('round-trips the needs-details flag', async () => {
+    const draft = await addItem(itemInput({ name: 'Draft', needsDetails: true }))
+    const blob = await exportBackup()
+    await resetDb()
+    await importBackup(blob)
+    expect(await getItem(draft.id)).toMatchObject({ needsDetails: true })
+  })
+
   it('imports items from backups made before cut-outs existed', async () => {
     const { jeans } = await seed()
     const data = JSON.parse(await (await exportBackup()).text())

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { NotFound } from '../components/NotFound'
-import { addItem, getItem, updateItem } from '../db/items'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { addItem, deleteItem, getItem, listItems, updateItem } from '../db/items'
+import { itemsNeedingDetails, placeOf } from '../lib/bulk'
 import { useObjectUrl } from '../hooks/useObjectUrl'
 import { pastedPhoto, readClipboardImage } from '../lib/clipboard'
 import { processPhoto } from '../lib/image'
@@ -12,19 +14,27 @@ import { CATEGORIES, FITS, LABELS, WEATHERS, type Weather } from '../types'
 export function ItemFormScreen() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const goBack = useGoBack(id ? `/items/${id}` : '/')
+  // Reviewing bulk-added items: save moves on to the next one instead of going back.
+  const review = useSearchParams()[0].get('review') === '1' && !!id
+  const back = useGoBack(id ? `/items/${id}` : '/')
+  const goBack = review ? () => navigate('/') : back
+  const left = useLiveQuery(async () => (review ? itemsNeedingDetails(await listItems()).length : 0), [review])
   const [draft, setDraft] = useState<ItemDraft>(EMPTY_DRAFT)
   const [loaded, setLoaded] = useState(!id)
   const [processing, setProcessing] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
   const [missing, setMissing] = useState(false)
+  const [createdAt, setCreatedAt] = useState(0)
   const preview = useObjectUrl(draft.photo)
 
   useEffect(() => {
     if (!id) return
     getItem(id).then((item) => {
-      if (item) setDraft(draftFromItem(item))
+      if (item) {
+        setDraft(draftFromItem(item))
+        setCreatedAt(item.createdAt)
+      }
       else setMissing(true)
       setLoaded(true)
     })
@@ -80,6 +90,10 @@ export function ItemFormScreen() {
     set('weather', draft.weather.includes(w) ? draft.weather.filter((x) => x !== w) : [...draft.weather, w])
   }
 
+  // Review moves on from this item's place, so saving the last one ends the list instead of
+  // starting over at items skipped earlier.
+  const reviewNext = () => navigate(`/items/review?after=${placeOf({ createdAt, id: id! })}`, { replace: true })
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     const problems = validateItemDraft(draft)
@@ -89,8 +103,10 @@ export function ItemFormScreen() {
     try {
       const input = inputFromDraft(draft)
       if (id) {
-        await updateItem(id, input)
-        goBack()
+        // Saving the form counts as reviewing the details.
+        await updateItem(id, { ...input, needsDetails: false })
+        if (review) reviewNext()
+        else goBack()
       } else {
         const item = await addItem(input)
         navigate(`/items/${item.id}`, { replace: true })
@@ -104,12 +120,26 @@ export function ItemFormScreen() {
   if (!loaded) return null
   if (missing) return <NotFound what="item" />
 
+  async function onDelete() {
+    if (!id || !confirm('Delete this item?')) return
+    await deleteItem(id)
+    reviewNext()
+  }
+
   return (
     <form onSubmit={onSubmit}>
       <button type="button" className="back" onClick={goBack}>‹ Back</button>
-      <h1>{id ? 'Edit item' : 'Add clothing'}</h1>
+      <h1>{review ? 'Add details' : id ? 'Edit item' : 'Add clothing'}</h1>
+      {review && left !== undefined && left > 0 && (
+        <p className="muted" style={{ marginTop: -6 }}>{left === 1 ? 'Last one' : `${left} left`}</p>
+      )}
+      {!id && (
+        <p className="muted" style={{ marginTop: -6 }}>
+          Adding lots? <Link to="/items/bulk">Add many at once</Link>
+        </p>
+      )}
 
-      <label className="photo-picker">
+      <label className={`photo-picker${review ? ' compact' : ''}`}>
         {processing ? (
           <span>Processing photo…</span>
         ) : preview ? (
@@ -189,10 +219,25 @@ export function ItemFormScreen() {
         </ul>
       )}
 
-      <div className="btn-row">
+      <div className={`btn-row${review ? ' review-bar' : ''}`}>
         <button type="submit" className="btn primary" disabled={saving || processing}>
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? 'Saving…' : review ? 'Save & next' : 'Save'}
         </button>
+        {review && (
+          <>
+            <button
+              type="button"
+              className="btn"
+              disabled={saving || processing}
+              onClick={reviewNext}
+            >
+              Skip
+            </button>
+            <button type="button" className="btn danger" disabled={saving || processing} onClick={onDelete}>
+              Delete
+            </button>
+          </>
+        )}
       </div>
     </form>
   )

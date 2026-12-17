@@ -106,7 +106,8 @@ function readItem(raw: unknown): Item {
     typeof raw.createdAt !== 'number' ||
     typeof raw.updatedAt !== 'number' ||
     !isOptionalBoolean(raw.transparent) ||
-    !isOptionalBoolean(raw.outline)
+    !isOptionalBoolean(raw.outline) ||
+    !isOptionalBoolean(raw.needsDetails)
   ) {
     throw new BackupError(DAMAGED)
   }
@@ -125,6 +126,7 @@ function readItem(raw: unknown): Item {
     updatedAt: raw.updatedAt,
     ...(raw.transparent !== undefined && { transparent: raw.transparent }),
     ...(raw.outline !== undefined && { outline: raw.outline }),
+    ...(raw.needsDetails !== undefined && { needsDetails: raw.needsDetails }),
   }
 }
 

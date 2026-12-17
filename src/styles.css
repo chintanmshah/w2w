@@ -96,7 +96,8 @@ h2 { font-size: 17px; margin: 24px 0 8px; }
 }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.danger { color: var(--danger); }
-.btn:disabled { opacity: 0.5; }
+.btn:disabled, .btn[aria-disabled='true'] { opacity: 0.5; }
+.btn[aria-disabled='true'] { pointer-events: none; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 
 .fab {
@@ -260,6 +261,14 @@ h2 { font-size: 17px; margin: 24px 0 8px; }
 .cutout-box.selected > .cutout { --edge: 2.5px; --edge-color: var(--accent); }
 /* The add/edit preview drops its dashed box once a cut-out is in it. */
 .photo-picker:has(img.cutout) { border-color: transparent; background: none; }
+/* Reviewing bulk-added items: a smaller photo, so fit and weather fit on screen without scrolling. */
+.photo-picker.compact { max-width: 180px; }
+/* Save & next, Skip and Delete stay in reach above the tab bar while reviewing. */
+.btn-row.review-bar {
+  position: sticky; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 5;
+  margin: 16px -16px 0; padding: 10px 16px; flex-wrap: nowrap;
+  background: var(--tabbar-bg); backdrop-filter: blur(12px); border-top: 1px solid var(--line);
+}
 
 /* Forms */
 .photo-actions {
@@ -313,6 +322,10 @@ input[type='date'].input::-webkit-date-and-time-value { text-align: left; min-he
 .strip { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; }
 .strip .thumb { width: 64px; flex: none; }
 .notice { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
+.bulk-progress { display: block; width: 100%; margin: 8px 0; accent-color: var(--accent); }
+.tips { padding-left: 18px; line-height: 1.5; font-size: 14px; }
+.tips li + li { margin-top: 6px; }
+.needs-details { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
 
 .notice.update {
   position: fixed; left: 12px; right: 12px; z-index: 11;

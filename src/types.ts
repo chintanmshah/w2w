@@ -40,6 +40,8 @@ export interface Item {
   transparent?: boolean
   /** Draw a white outline around a cut-out. Missing means on. */
   outline?: boolean
+  /** Added in bulk and not yet reviewed: fit and weather are guesses. Missing means reviewed. */
+  needsDetails?: boolean
   createdAt: number
   updatedAt: number
 }
